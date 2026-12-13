@@ -15,7 +15,7 @@ Local verification on 13 December 2026. The screenshots show the production fron
 
 ## Six gates
 
-- **Code quality.** Strict TypeScript, ESLint and the production build passed. The application and gateway share the analysis schema, guidance and media bounds.
+- **Code quality.** Strict TypeScript, ESLint and the production build passed. A clean clone installed with `npm ci` and rebuilt all 13 production files. JavaScript and CSS matched byte for byte. Text files matched after Windows line-ending normalization. The single `main` branch contains about 1.28 MB of tracked files.
 - **Security.** npm audit returned zero known dependency vulnerabilities. Tests covered cross-origin requests, consent, invalid or oversized media, fabricated source references, fabricated contacts and injected instructions in source evidence. The provider call was intercepted locally, so injection resistance by the live model remains unverified.
 - **Efficiency.** The English entry loads locally hosted fonts and roughly 97 kB of gzip JavaScript. The Gemini schema and media preparation load on demand. Local plans and the 112 link remain usable after the page loads if connectivity drops.
 - **Testing.** 26 Vitest and 12 Playwright checks passed. The browser suite includes quota, timeout, cancellation, offline fallback, microphone denial, reviewer confirmation, horizontal reflow from 320 to 1920 px and unexpected console errors. Speech fixtures were synthesized locally with eSpeak NG through Spellophone.
@@ -28,10 +28,10 @@ Lighthouse 13.8.0, Chrome and the production build on loopback. The shipped buil
 
 | Profile | Performance | Accessibility | Best practices | SEO | LCP | CLS |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Mobile | 88 | 100 | 100 | 100 | 1.52 s | 0.000 |
-| Desktop | 100 | 100 | 100 | 100 | 0.22 s | 0.000 |
+| Mobile | 86 | 100 | 100 | 100 | 0.79 s | 0.000 |
+| Desktop | 100 | 100 | 100 | 100 | 0.40 s | 0.000 |
 
-Both profiles met the 2.5 s LCP and 0.1 CLS targets. Mobile total blocking time measured 457 ms. The earlier run measured mobile LCP at 1.84 s and desktop CLS at 0.005. Raw reports are local in the ignored `.lighthouse/` directory.
+Both profiles met the 2.5 s LCP and 0.1 CLS targets. Mobile total blocking time measured 543 ms, and Lighthouse reported that the test CPU was slower than expected. Mobile performance scored 88 in the preceding screen audit. Raw reports are local in the ignored `.lighthouse/` directory.
 
 ## Live status
 

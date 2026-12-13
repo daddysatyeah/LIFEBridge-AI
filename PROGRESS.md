@@ -6,7 +6,7 @@ Bilingual Evidence Studio, adaptive local guidance for six incident types, offic
 
 ## Verification
 
-Typecheck, lint, build, 26 Vitest tests, 12 Playwright tests and npm audit passed. Local Lighthouse measured 88 mobile and 100 desktop performance, with accessibility, best practices and SEO at 100 on both. Both LCP and CLS targets were met.
+Typecheck, lint, clean-clone install and build, 26 Vitest tests, 12 Playwright tests and npm audit passed. Local Lighthouse measured 86 mobile and 100 desktop performance, with accessibility, best practices and SEO at 100 on both. Both LCP and CLS targets were met. The tracked source is approximately 1.28 MB.
 
 ## Blockers
 
@@ -14,4 +14,4 @@ A live Gemini run needs a permitted credentialed route. The event’s public lis
 
 ## Next
 
-Verify a clean clone. Use 17:00 IST from the supplied event notice pending organizer confirmation.
+Confirm the gateway and hosting rules for an adult synthetic Gemini run and authorized publication. Use 17:00 IST from the supplied event notice pending organizer confirmation.
