@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, Globe, Play, ShieldCheck } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, Globe, Play } from 'lucide-react'
 import { limits, potentialDanger } from '../shared/incident'
 import type { Language, ResourceType } from '../shared/incident'
 import { audioDuration, exampleText, knownSources, localAnalysis, validateFile } from './evidence'
@@ -259,17 +259,22 @@ export default function App() {
     <main>
       <section className="hero shell" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <p className="eyebrow"><span className="signal-dot"/>{t('CRISIS RESPONSE, MADE CLEAR', 'संकट में स्पष्ट दिशा')}</p>
-          <h1 id="hero-title">{t('From crisis', 'संकट से')}{' '}<br/><span>{t('to clarity.', 'स्पष्टता तक।')}</span></h1>
-          <p className="hero-description">{t('Bring together what you saw, heard or received. Find the next safe step and know who to call.', 'जो देखा, सुना या मिला, उसे एक जगह जोड़ें। अगला सुरक्षित कदम और सही संपर्क खोजें।')}</p>
+          <p className="eyebrow"><span className="section-stroke"/>{t('Incident reporting / India', 'घटना रिपोर्टिंग / भारत')}</p>
+          <h1 id="hero-title">{t('From report', 'घटना से')}{' '}<br/><span>{t('to action.', 'कार्रवाई तक।')}</span></h1>
+          <p className="hero-description">{t('Put what you saw and heard into one report. Find a safe next step and who to call.', 'जो देखा, सुना या मिला, उसे एक रिपोर्ट में जोड़ें। अगला सुरक्षित कदम और सही संपर्क खोजें।')}</p>
           <div className="hero-actions">
-            <LinkButton className="primary hero-primary" href="#report" onClick={focusReport}>{t('Start a report', 'रिपोर्ट शुरू करें')}<ArrowRight size={20} aria-hidden/></LinkButton>
+            <LinkButton className="primary hero-primary" href="#report" onClick={event => {
+              if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+              event.preventDefault()
+              if (location.hash !== '#report') history.pushState(null, '', '#report')
+              focusReport()
+            }}>{t('Start a report', 'रिपोर्ट शुरू करें')}<ArrowRight size={20} aria-hidden/></LinkButton>
             <Button className="outline hero-demo" onClick={() => count && !snapshot.example ? exampleDialog.current?.showModal() : void loadExample()}
               disabled={busy || pending || recorder.recording || recorder.pending}>
               <Play size={15} aria-hidden/>{t('Try an example', 'उदाहरण देखें')}
             </Button>
           </div>
-          <p className="hero-note"><ShieldCheck size={16} aria-hidden/>{t('No account needed. India emergency support.', 'खाता ज़रूरी नहीं। भारत में आपातकालीन सहायता।')}</p>
+          <a className="hero-note" href="#resources">{t('Browse official help in India', 'भारत में आधिकारिक मदद खोजें')} <ArrowDown size={13} aria-hidden/></a>
         </div>
         <Sculpture language={language} count={count} ready={Boolean(plan)}/>
         <a className="hero-down" href="#report" aria-label={t('Go to the incident report', 'घटना रिपोर्ट पर जाएँ')}><ArrowDown size={16} aria-hidden/></a>
@@ -287,7 +292,7 @@ export default function App() {
           change({ ...old, files: old.files.filter(file => file.id !== id), example: false })
         }} onBuild={local => void build(local)} cancel={cancel}/>
       {plan && <Results key={plan.revision} plan={plan}/>}
-      <Resources language={language} recommended={recommended}/>
+      <Resources key={'resources-' + (plan?.revision ?? 'draft')} language={language} recommended={recommended}/>
     </main>
     <footer className="site-footer">
       <div className="shell footer-inner"><Brand/><p>{t('A project for PromptWars × NEXORA', 'PromptWars × NEXORA के लिए एक प्रोजेक्ट')}</p>
@@ -306,6 +311,5 @@ export default function App() {
       <div className="dialog-actions"><Button className="outline" onClick={() => exampleDialog.current?.close()}>{t('Keep my draft', 'ड्राफ़्ट रखें')}</Button>
         <Button className="primary" onClick={() => void loadExample()}>{t('Open example', 'उदाहरण खोलें')}</Button></div>
     </dialog>
-    <div className="mobile-emergency"><EmergencyLink language={language}/></div>
   </>
 }

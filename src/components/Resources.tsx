@@ -11,7 +11,7 @@ type Area = 'all' | 'india' | 'delhi' | 'maharashtra'
 export function Resources({ language, recommended = [] }: { language: Language; recommended?: ResourceType[] }) {
   const t = tr(language)
   const [area, setArea] = useState<Area>('all')
-  const [type, setType] = useState<'all' | 'suggested' | ResourceType>('all')
+  const [type, setType] = useState<'all' | 'suggested' | ResourceType>(recommended.length ? 'suggested' : 'all')
   const active = type === 'suggested' ? recommended : type === 'all' ? [] : [type]
   const matches = resources.filter(item => (area === 'all' || item.jurisdiction === area || item.jurisdiction === 'india') &&
     (!active.length || active.includes(item.type)))

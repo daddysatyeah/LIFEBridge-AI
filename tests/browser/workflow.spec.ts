@@ -23,7 +23,7 @@ test('new report, source inspector and privacy-reviewed copy, share fallback, pr
   })
   await page.goto('/')
   await goReport(page)
-  await page.getByLabel('What happened?').fill('Rising water near a street. Fictional detail: PRIVATE-TEST.')
+  await page.getByLabel('What happened?').fill('Rising water at Example Landmark. Fictional detail: PRIVATE-TEST.')
   await page.getByLabel('Incident type').selectOption('flood')
   await page.getByText('Add incident location', { exact: true }).click()
   await page.getByLabel('Incident landmark or address').fill('EXAMPLE LANDMARK')
@@ -42,6 +42,11 @@ test('new report, source inspector and privacy-reviewed copy, share fallback, pr
   await expect(page.getByRole('button', { name: 'Copy', exact: true })).toBeDisabled()
   await page.getByLabel('Include source details').check()
   await expect(preview).toHaveValue(/PRIVATE-TEST/)
+  await expect(preview).not.toHaveValue(/example landmark/i)
+  await page.getByLabel('Include exact location').check()
+  await expect(preview).toHaveValue(/EXAMPLE LANDMARK/)
+  await page.getByLabel('Include exact location').uncheck()
+  await expect(preview).not.toHaveValue(/example landmark/i)
   await page.getByLabel('Include source details').uncheck()
   await page.getByLabel('Include exact location').check()
   await expect(preview).toHaveValue(/EXAMPLE LANDMARK/)
@@ -52,6 +57,14 @@ test('new report, source inspector and privacy-reviewed copy, share fallback, pr
   await expect(page.getByText('Copied to clipboard.')).toBeVisible()
   await page.getByRole('button', { name: 'Share', exact: true }).click()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Reviewed for the test recipient.')
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true })
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (data: ShareData) => {
+      document.documentElement.dataset.nativeShare = data.text
+    } })
+  })
+  await page.getByRole('button', { name: 'Share', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-native-share', /Reviewed for the test recipient/)
   const downloadEvent = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download' }).click()
   const download = await downloadEvent
@@ -103,10 +116,14 @@ test('every crisis category opens its distinct local guidance', async ({ page })
   await page.goto('/')
   await goReport(page)
   await page.getByLabel('What happened?').fill('A fictional report from a volunteer.')
-  for (const category of ['road', 'flood', 'medical', 'missing', 'food', 'safety'] as const) {
-    await page.getByLabel('Incident type').selectOption(category)
-    await submit(page)
-    await expect(page.getByText(guidance[category].actions[1][0], { exact: true })).toBeVisible()
+  for (const language of ['en', 'hi'] as const) {
+    if (language === 'hi') await page.getByLabel('Language', { exact: true }).selectOption('hi')
+    for (const category of ['road', 'flood', 'medical', 'missing', 'food', 'safety'] as const) {
+      await page.getByLabel(language === 'en' ? 'Incident type' : 'घटना का प्रकार').selectOption(category)
+      await page.getByRole('button', { name: language === 'en' ? 'Build action plan' : 'कार्य योजना बनाएँ' }).click()
+      await expect(page.getByText(guidance[category].actions[1][language === 'en' ? 0 : 1], { exact: true })).toBeVisible()
+      await expect(page.locator('#resource-type')).toHaveValue('suggested')
+    }
   }
 })
 
@@ -154,6 +171,34 @@ test('permissions, geolocation confirmation and unsupported media recorder', asy
   await page.evaluate(() => Object.defineProperty(window, 'MediaRecorder', { value: undefined, configurable: true }))
   await page.getByRole('button', { name: 'Record', exact: true }).click()
   await expect(page.getByText(/Recording is unavailable/)).toBeVisible()
+})
+
+test('an unanswered microphone prompt can be left without blocking the report', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: () => new Promise(() => {}) })
+  })
+  await page.goto('/')
+  await goReport(page)
+  await page.getByLabel('What happened?').fill('Fictional report.')
+  await page.getByRole('button', { name: 'Record', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Build action plan' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Cancel mic request' }).click()
+  await submit(page)
+  await expect(page.getByRole('heading', { name: 'Your action plan.' })).toBeVisible()
+})
+
+test('the production directory and 112 work before JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 700 } })
+  try {
+    const page = await context.newPage()
+    await page.goto('/')
+    await expect(page.getByRole('link', { name: 'Call 112 in India' })).toHaveAttribute('href', 'tel:112')
+    await page.getByRole('link', { name: 'Browse official help in India' }).click()
+    await expect(page.getByRole('link', { name: /Official source: Emergency Response/ })).toHaveAttribute('href', 'https://112.gov.in/')
+    await expect(page.getByRole('link', { name: 'Start a report' })).toBeHidden()
+  } finally {
+    await context.close()
+  }
 })
 
 for (const language of ['en', 'hi'] as const) {

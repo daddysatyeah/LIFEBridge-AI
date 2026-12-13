@@ -1,6 +1,6 @@
 # Evaluation
 
-Local verification on 13 December 2026. The screenshots show the production frontend with fictional evidence.
+Independent audit of checkpoint `49bd16c` on 13 December 2026. The screenshots show the production frontend with fictional evidence.
 
 ## Problem statement coverage
 
@@ -15,24 +15,36 @@ Local verification on 13 December 2026. The screenshots show the production fron
 
 ## Six gates
 
-- **Code quality.** Strict TypeScript, ESLint and the production build passed. A clean clone installed with `npm ci` and rebuilt all 13 production files. JavaScript and CSS matched byte for byte. Text files matched after Windows line-ending normalization. The single `main` branch contains about 1.28 MB of tracked files.
-- **Security.** npm audit returned zero known dependency vulnerabilities. Tests covered cross-origin requests, consent, invalid or oversized media, fabricated source references, fabricated contacts and injected instructions in source evidence. The provider call was intercepted locally, so injection resistance by the live model remains unverified.
-- **Efficiency.** The English entry loads locally hosted fonts and roughly 97 kB of gzip JavaScript. The Gemini schema and media preparation load on demand. Local plans and the 112 link remain usable after the page loads if connectivity drops.
-- **Testing.** 26 Vitest and 12 Playwright checks passed. The browser suite includes quota, timeout, cancellation, offline fallback, microphone denial, reviewer confirmation, horizontal reflow from 320 to 1920 px and unexpected console errors. Speech fixtures were synthesized locally with eSpeak NG through Spellophone.
-- **Accessibility.** Axe reported zero A/AA violations in the tested home and mobile results views. Checked keyboard skip and focus recovery, modal dismissal, reduced motion, desktop fixed hit areas, and responsive layout in Chromium. Manual assistive-technology testing on physical devices remains open.
-- **PS alignment.** All six capabilities map to code and test coverage above. A credentialed multimodal run remains open.
+- **Code quality.** Replaced a TypeScript parameter property that prevented the function from loading under native Node. Fixed a duplicated results section caused by sibling key collisions on re-analysis. Unit tests invoke the real function entry point without a transpiler. The production build prerenders the initial React tree and hydrates it in the browser.
+- **Security.** The brief omits location-linked claims and masks the entered location in included source text while the exact-location option is off. Review still matters for alternate spellings and other identifiers. Generated short dial codes, invalid sources, and oversized or malformed evidence are rejected. The provider tests intercept the outbound SDK call. Live model resistance to prompt injection remains unverified.
+- **Efficiency.** Initial HTML makes 112 and the full directory usable before JavaScript. CSS skips offscreen layout, the sculpture reuses one SVG asset, and attachment previews decode on expansion. The initial JS is about 96 kB gzip. The Gemini schema and media preparation remain on demand.
+- **Testing.** The browser suite exercises all six categories in both languages, English and Hindi audio with a stubbed Gemini response, location redaction, print pagination, sharing and failure recovery. An unanswered microphone request can be abandoned in the UI. Speech fixtures were synthesized locally with eSpeak NG through Spellophone.
+- **Accessibility.** The mobile 112 action sits in the sticky header clear of reading and form content. The Dynamic Island expands downward and announces the current operation. Keyboard focus, reduced motion, the exit from the source dialog, fixed click bounds and mobile touch compression have browser checks. Physical-device assistive technology and the OS share sheet remain open.
+- **PS alignment.** Report results open the directory in its suggested filter. The rechecked directory cites official pages for 112, the child helpline, the Delhi shelter control room and food supply offices. Local guidance covers the six categories, with district-level shelter listings limited to the curated locations. A credentialed Gemini run remains open.
+
+## Visual review
+
+Compared the desktop and mobile captures with the original checkpoint and checked pointer movement on the live FINN reference. The split layout and isometric evidence stack give the product a recognizable identity. The prior headline and small decorative figure labels made the purpose harder to read, and the floating mobile call control covered content. The revision clarifies the headline, removes the illustrative waveform, brings 112 into the sticky header, and fits the Dynamic Island to the current status. Independent captures covered 320, 390, 430, 768, 1024, 1440 and 1920 px. Magnetic controls use separate visual faces so pointer, touch and keyboard hit targets stay stable. [FINN reference](https://finn-necn.onrender.com/)
+
+## Release verification
+
+Strict TypeScript, ESLint, npm audit, all 30 Vitest tests and all 15 Playwright tests passed. Accessibility and reflow checks also passed after the final breakpoint adjustments. The automated axe audit found zero A/AA violations in the checked views. Edge and WebKit passed a Hindi flood walkthrough and 112 smoke check. The Firefox binary could not launch in this Windows session.
+
+The gateway started under native Node 24.24.0 in disabled mode. A clean lockfile install and production rebuild matched all 18 emitted files after line-ending normalization of eight text files. The JavaScript, CSS and fonts matched byte for byte.
 
 ## Local Lighthouse
 
-Lighthouse 13.8.0, Chrome and the production build on loopback. The shipped build preloads its heading and body fonts.
+Lighthouse 13.8.0 and local Chrome used the production build on loopback. Scores below are local lab measurements.
 
-| Profile | Performance | Accessibility | Best practices | SEO | LCP | CLS |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Mobile | 86 | 100 | 100 | 100 | 0.79 s | 0.000 |
-| Desktop | 100 | 100 | 100 | 100 | 0.40 s | 0.000 |
+| Run | Performance | Accessibility | Best practices | SEO | LCP | Blocking time | CLS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Previously recorded mobile | 86 | 100 | 100 | 100 | 0.79 s | 543 ms | 0.000 |
+| Fresh mobile baseline at `49bd16c` | 79 | 100 | 100 | 100 | 0.79 s | 919 ms | 0.000 |
+| Release mobile, both runs | 93 | 100 | 100 | 100 | 0.91–0.97 s | 319–336 ms | 0.000 |
+| Release desktop, both runs | 98–100 | 100 | 100 | 100 | 0.27–0.28 s | 48–121 ms | 0.000 |
 
-Both profiles met the 2.5 s LCP and 0.1 CLS targets. Mobile total blocking time measured 543 ms, and Lighthouse reported that the test CPU was slower than expected. Mobile performance scored 88 in the preceding screen audit. Raw reports are local in the ignored `.lighthouse/` directory.
+The largest baseline mobile layout event took 156 ms for 715 dirty objects. On the release it involved 260 objects and took 105–118 ms. The initial render and startup JavaScript still made long tasks. Lighthouse flagged slow test CPU on mobile. Both profiles met the LCP and CLS targets. Mobile performance remains below 100. Raw reports and traces are in the ignored `.lighthouse/` directory under `audit-baseline` and `audit-release-*`.
 
 ## Live status
 
-Gemini is disabled by default and no key was available. The SDK transport, mixed-media responses and failures were tested with stubs. Establish organizer permission and configure credentials before an adult synthetic evaluation. The public organizer listing was available, and the Hack2Skill submission area required sign-in. Deployment, production revision verification and publication are pending. [Organizer listing](https://unstop.com/hackathons/promptwars-x-nexora-promptwars-x-nexora-nexora-navyug-1817824)
+The native Node function starts with Gemini disabled. The SDK transport, mixed-media responses and failures were verified with stubs. Account access, quota and live multimodal quality require an authorized key and an approved evaluator environment. The public organizer listing points to Hack2Skill, where the submission area requires sign-in. Gateway permission, portal acceptance of a Vercel URL, reuse rules, and hosted HTTPS verification remain open. [Organizer listing](https://unstop.com/hackathons/promptwars-x-nexora-promptwars-x-nexora-nexora-navyug-1817824)

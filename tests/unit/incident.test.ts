@@ -35,7 +35,7 @@ describe('incident domain', () => {
     expect(() => validateAnalysis({ ...baseline, observations: [{ text: 'Untrusted', sourceIds: ['T1'] }] }, sources, 'en')).toThrow()
     expect(() => validateAnalysis({ ...baseline, conflicts: [{ text: 'Untrusted', sourceIds: ['T1'] }] }, sources, 'en')).toThrow()
   })
-  it.each(['Call 999-555-1234', 'फ़ोन करें ९९९५५५०१२३', 'https://example.org', 'contact@example.org', 'example.in'])('rejects generated contact %s', summary => {
+  it.each(['Call 999-555-1234', 'फ़ोन करें ९९९५५५०१२३', 'Call 999', 'डायल ९९९', '९९९ पर फ़ोन करें', 'https://example.org', 'contact@example.org', 'example.in'])('rejects generated contact %s', summary => {
     expect(() => validateAnalysis({ ...sampleAnalysis(), summary }, sources, 'en')).toThrow()
   })
   it('rejects model-authored instructions and invented resource categories', () => {

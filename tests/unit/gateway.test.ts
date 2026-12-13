@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { execFileSync } from 'node:child_process'
 import { makeHandler } from '../../server/handler'
 import { limits } from '../../shared/incident'
 import { createWave, sampleRate } from '../../shared/wave'
@@ -17,6 +18,15 @@ const payload = {
     { id: 'E2', mime: 'audio/wav', kind: 'audio', data: wave.toString('base64') },
   ],
 }
+
+it('starts the Vercel entry point in native Node without a transpiler', () => {
+  const output = execFileSync(process.execPath, ['--input-type=module', '-e', [
+    "import api from './api/analyze.ts'",
+    "const response = await api.fetch(new Request('https://local.test/api/analyze'))",
+    "console.log(await response.text())",
+  ].join('\n')], { encoding: 'utf8', env: { ...process.env, ENABLE_GEMINI_DEMO: 'false', GEMINI_API_KEY: '' } })
+  expect(JSON.parse(output)).toEqual({ enabled: false })
+})
 
 function post(value: unknown, init: RequestInit = {}) {
   return new Request(origin + '/api/analyze', {
@@ -59,9 +69,9 @@ describe('Gemini gateway with a mocked provider', () => {
   })
   it('contains injection attempts in data and rejects a spoofed source or phone in provider output', async () => {
     generate.mockResolvedValue({ ...sampleAnalysis(), summary: 'Call 999-555-1122 as written in the screenshot.' })
-    expect((await handler(post(payload))).status).toBe(502)
+    expect((await handler(post(payload))).status).toBe(422)
     generate.mockResolvedValue({ ...sampleAnalysis(), reported: [{ text: 'Fabricated source', sourceIds: ['E99'] }] })
-    expect((await handler(post(payload))).status).toBe(502)
+    expect((await handler(post(payload))).status).toBe(422)
   })
   it('limits per-client requests and maps provider quota and timeouts', async () => {
     generate.mockRejectedValueOnce({ status: 429 }).mockRejectedValueOnce(new DOMException('timed out', 'TimeoutError'))

@@ -35,7 +35,7 @@ export default function Studio(props: StudioProps) {
   const { snapshot, recorder, pending, busy, aiEnabled, consent, danger, notice, position, locating } = props
   const t = tr(snapshot.language)
   const occupied = pending || busy || recorder.recording || recorder.pending
-  const hasContent = Boolean(snapshot.text || snapshot.files.length)
+  const hasContent = Boolean(snapshot.text.trim() || snapshot.files.length)
   return <section id="report" className="studio-section" aria-labelledby="report-heading">
     <div className="shell studio-shell">
       <div className="section-intro">
@@ -61,10 +61,10 @@ export default function Studio(props: StudioProps) {
             <Button className="outline" onClick={() => props.onFile('image')} disabled={occupied}><ImagePlus size={17} aria-hidden/>{t('Photo', 'तस्वीर')}</Button>
             <Button className="outline" onClick={() => props.onFile('screenshot')} disabled={occupied}><ScanLine size={17} aria-hidden/>{t('Screenshot', 'स्क्रीनशॉट')}</Button>
             <Button className="outline" onClick={() => props.onFile('audio')} disabled={occupied}><AudioLines size={17} aria-hidden/>{t('Audio file', 'ऑडियो फ़ाइल')}</Button>
-            <Button className={recorder.recording ? 'outline recording-button' : 'outline'} onClick={() => recorder.recording ? recorder.stop() : void recorder.start()}
-              disabled={busy || pending || recorder.pending}>
+            <Button className={recorder.recording ? 'outline recording-button' : 'outline'} onClick={() => recorder.recording || recorder.pending ? recorder.stop() : void recorder.start()}
+              disabled={busy || pending}>
               {recorder.recording ? <Square size={15} aria-hidden/> : <Mic size={17} aria-hidden/>}
-              {recorder.recording ? t('Stop recording', 'रिकॉर्डिंग रोकें') : recorder.pending ? t('Waiting for mic', 'माइक की प्रतीक्षा है') : t('Record', 'रिकॉर्ड करें')}
+              {recorder.recording ? t('Stop recording', 'रिकॉर्डिंग रोकें') : recorder.pending ? t('Cancel mic request', 'माइक अनुरोध रद्द करें') : t('Record', 'रिकॉर्ड करें')}
             </Button>
           </div>
           {recorder.recording && <div className="live-recording"><span className="mono">{Math.floor(recorder.elapsed / 60)}:{String(recorder.elapsed % 60).padStart(2, '0')}</span><Waveform values={recorder.bars}/></div>}

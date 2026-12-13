@@ -6,28 +6,43 @@ import type { Language } from '../../shared/incident'
 function attract(event: PointerEvent<HTMLElement>) {
   if (event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const box = event.currentTarget.getBoundingClientRect()
-  event.currentTarget.style.setProperty('--mx', Math.max(-13, Math.min(13, (event.clientX - box.x - box.width / 2) * .26)) + 'px')
-  event.currentTarget.style.setProperty('--my', Math.max(-10, Math.min(10, (event.clientY - box.y - box.height / 2) * .34)) + 'px')
+  const x = (event.clientX - box.x) / box.width - .5
+  const y = (event.clientY - box.y) / box.height - .5
+  event.currentTarget.style.setProperty('--mx', (x * Math.min(28, box.width * .36)) + 'px')
+  event.currentTarget.style.setProperty('--my', (y * Math.min(18, box.height * .42)) + 'px')
 }
 function release(event: PointerEvent<HTMLElement>) {
   event.currentTarget.style.removeProperty('--mx')
   event.currentTarget.style.removeProperty('--my')
 }
 
+function pressTouch(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType === 'touch') event.currentTarget.dataset.pressed = 'true'
+}
+
+function releaseTouch(event: PointerEvent<HTMLElement>) {
+  delete event.currentTarget.dataset.pressed
+}
+
+const magneticEvents = {
+  onPointerMove: attract, onPointerLeave: release, onPointerDown: pressTouch,
+  onPointerUp: releaseTouch, onPointerCancel: releaseTouch, onLostPointerCapture: releaseTouch,
+}
+
 export function Button({ className = '', children, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button type="button" className={'magnet ' + className} onPointerMove={attract} onPointerLeave={release} {...props}>
+  return <button type="button" className={'magnet ' + className} {...magneticEvents} {...props}>
     <span className="button-face"><span className="button-content">{children}</span></span>
   </button>
 }
 export function LinkButton({ className = '', children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
-  return <a className={'magnet ' + className} onPointerMove={attract} onPointerLeave={release} {...props}>
+  return <a className={'magnet ' + className} {...magneticEvents} {...props}>
     <span className="button-face"><span className="button-content">{children}</span></span>
   </a>
 }
 export function EmergencyLink({ language, className = '' }: { language: Language; className?: string }) {
   const t = tr(language)
   return <a className={'emergency-link ' + className} href="tel:112" aria-label={t('Call 112 in India', 'भारत में 112 पर फ़ोन करें')}>
-    <Phone size={16} aria-hidden /> {t('Call 112', '112 पर फ़ोन करें')}
+    <Phone size={16} aria-hidden /><span className="call-label">{t('Call 112', '112 पर फ़ोन करें')}</span><span className="call-short" aria-hidden>112</span>
   </a>
 }
 export function Brand() {
@@ -46,12 +61,13 @@ export function Island({ phase, language, elapsed, cancel, stop }: {
     ready: t('Plan ready', 'योजना तैयार है'),
   }
   return <div className={'island ' + (phase === 'idle' ? '' : 'island-active')}>
-    {phase !== 'idle' && <>
-      <span role="status" className="island-label">
+    <span role="status" className="island-label">
+      {phase !== 'idle' && <>
         {phase === 'recording' ? <Radio size={16} className="record-icon" aria-hidden /> : phase === 'analysis' ?
           <LoaderCircle size={16} className="spin" aria-hidden /> : <Check size={16} aria-hidden />}
-        {labels[phase]}
-      </span>
+        {labels[phase]}</>}
+    </span>
+    {phase !== 'idle' && <>
       {phase === 'recording' && <span className="mono" aria-hidden>{Math.floor(elapsed / 60) + ':' + String(elapsed % 60).padStart(2, '0')}</span>}
       {phase === 'recording' ? <button type="button" onClick={stop}>{t('Stop', 'रोकें')}</button> :
         phase === 'analysis' ? <button type="button" onClick={cancel}>{t('Cancel', 'रद्द करें')}</button> :

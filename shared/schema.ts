@@ -34,7 +34,12 @@ export const requestSchema = z.object({
 export type AnalysisRequest = z.infer<typeof requestSchema>
 
 const generatedContact = /(?:https?\s*[:：]|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b[a-z][a-z0-9-]*\.(?:com|org|in|net|gov|edu)\b|\p{Nd}(?:[\p{Nd}\s().+-]{2,}\p{Nd})|\b(?:tel|mailto):|\b(?:call|dial|helpline|hotline|whatsapp)\s+(?:at|on|is|number)\b|(?:हेल्पलाइन|फ़ोन)\s+नंबर)/iu
-const containsContact = (text: string) => generatedContact.test(text.normalize('NFKC').replace(/\p{Cf}/gu, ''))
+// Short service numbers can also be invented. Keep real incident counts usable.
+const shortContact = /(?:\b(?:call|dial|hotline|helpline|phone|number)\b|फ़ोन|फोन|डायल|हेल्पलाइन|नंबर)[\s:：-]*\p{Nd}{2,3}(?!\p{Nd})|\p{Nd}{2,3}\s*(?:पर\s*(?:फ़ोन|फोन|कॉल)|डायल)/iu
+const containsContact = (text: string) => {
+  const normalized = text.normalize('NFKC').replace(/\p{Cf}/gu, '')
+  return generatedContact.test(normalized) || shortContact.test(normalized)
+}
 
 export function validateAnalysis(raw: unknown, known: ReadonlyMap<string, string>, language: Language): Analysis {
   const result = analysisSchema.parse(raw)

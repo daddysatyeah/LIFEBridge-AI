@@ -10,7 +10,11 @@ const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosnif
 const json = (value: unknown, status = 200) => Response.json(value, { headers, status })
 
 class RequestError extends Error {
-  constructor(readonly code: number, readonly label: string) { super(label) }
+  readonly code: number
+  constructor(code: number, label: string) {
+    super(label)
+    this.code = code
+  }
 }
 
 function verifySources(input: AnalysisRequest) {
@@ -53,7 +57,8 @@ async function readRequest(request: Request, signal: AbortSignal): Promise<unkno
         await reader.cancel()
         throw new RequestError(413, 'too-large')
       }
-      body += decoder.decode(result.value, { stream: true })
+      try { body += decoder.decode(result.value, { stream: true }) }
+      catch { throw new RequestError(400, 'invalid') }
     }
     signal.throwIfAborted()
     try { return JSON.parse(body + decoder.decode()) }
@@ -65,7 +70,7 @@ async function readRequest(request: Request, signal: AbortSignal): Promise<unkno
 }
 
 export function makeHandler(env: NodeJS.ProcessEnv, generate?: Generate) {
-  const enabled = env.ENABLE_GEMINI_DEMO === 'true' && Boolean(env.GEMINI_API_KEY)
+  const enabled = env.ENABLE_GEMINI_DEMO === 'true' && Boolean(env.GEMINI_API_KEY?.trim())
   const run = enabled ? generate ?? createGenerator(env.GEMINI_API_KEY!, env.GEMINI_MODEL || 'gemini-3.8-flash') : undefined
   const buckets = new Map<string, number>()
   let windowEnd = 0
@@ -93,9 +98,11 @@ export function makeHandler(env: NodeJS.ProcessEnv, generate?: Generate) {
       if (!checked.success) return json({ error: 'invalid' }, 400)
       const known = verifySources(checked.data)
       const result = await run(checked.data, known, signal)
-      return json({ analysis: validateAnalysis(result, known, checked.data.language) })
+      signal.throwIfAborted()
+      try { return json({ analysis: validateAnalysis(result, known, checked.data.language) }) }
+      catch { throw new RequestError(422, 'invalid-response') }
     } catch (error) {
-      if (error instanceof RequestError) return json({ error: error.label }, error.code)
+      if (error instanceof RequestError) return json({ error: error.message }, error.code)
       if (signal.aborted || (error instanceof Error && error.name === 'TimeoutError')) return json({ error: 'timeout' }, 504)
       if (error instanceof SyntaxError) return json({ error: 'invalid-response' }, 422)
       const status = typeof error === 'object' && error && 'status' in error ? error.status : undefined

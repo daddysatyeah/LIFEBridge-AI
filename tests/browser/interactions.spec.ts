@@ -31,6 +31,32 @@ test('desktop magnetic controls keep fixed hit areas and emergency links stay st
   await expect(call).toHaveAttribute('href', 'tel:112')
 })
 
+test('touch compresses the face without moving the emergency action', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+  try {
+    const page = await context.newPage()
+    const mounted = page.waitForResponse(response => response.url().endsWith('/api/analyze'))
+    await page.goto('/')
+    await mounted
+    await page.evaluate(() => document.fonts.ready)
+    const start = page.getByRole('link', { name: 'Start a report' })
+    const emergency = page.getByRole('link', { name: 'Call 112 in India' })
+    const fixed = await emergency.boundingBox()
+    const box = (await start.boundingBox())!
+    const input = await context.newCDPSession(page)
+    await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + 30, y: box.y + 20 }] })
+    await expect.poll(() => start.locator('.button-face').evaluate(face => new DOMMatrix(getComputedStyle(face).transform).a)).toBeLessThan(1)
+    expect(await start.boundingBox()).toEqual(box)
+    await input.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] })
+    await expect(start).not.toHaveAttribute('data-pressed', 'true')
+    await start.tap()
+    await expect(page.getByRole('heading', { name: 'Tell us what happened.' })).toBeFocused()
+    expect(await emergency.boundingBox()).toEqual(fixed)
+  } finally {
+    await context.close()
+  }
+})
+
 test('sculpture responds to controls and to real source and plan state', async ({ page }) => {
   await page.goto('/')
   const stage = page.locator('.sculpture-frame')
@@ -38,7 +64,6 @@ test('sculpture responds to controls and to real source and plan state', async (
   await page.getByRole('button', { name: 'Act', exact: true }).click()
   await expect(stage).toHaveAttribute('data-stage', '2')
   await expect(page.getByText('Find safe next steps and official help.')).toBeVisible()
-  await page.reload()
   await page.getByRole('button', { name: 'Try an example' }).click()
   await expect(stage).toHaveAttribute('data-stage', '1')
   await page.getByRole('button', { name: 'Build action plan' }).click()

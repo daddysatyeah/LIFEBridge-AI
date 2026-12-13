@@ -67,6 +67,7 @@ export function EvidenceTray({ snapshot, disabled, remove, replace }: {
     ...snapshot.files.map(file => ({ id: file.id, file, icon: file.kind === 'audio' ? AudioLines : file.kind === 'screenshot' ? ScanLine : Images })),
     ...(snapshot.location ? [{ id: 'L1', icon: MapPin }] : []),
   ]
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
   return <aside className="evidence-tray" aria-label={t('Evidence board', 'साक्ष्य बोर्ड')}>
     <div className="tray-heading"><h3>{t('Evidence board', 'साक्ष्य बोर्ड')}</h3><span className="mono">{String(sources.length).padStart(2, '0')}</span></div>
     {sources.length === 0 ? <div className="tray-empty">
@@ -83,9 +84,18 @@ export function EvidenceTray({ snapshot, disabled, remove, replace }: {
       {sources.map(source => {
         const file = 'file' in source ? source.file : undefined
         return <li key={source.id}>
-          <details>
+          <details onToggle={event => {
+            const open = event.currentTarget.open
+            setExpanded(previous => {
+              if (previous.has(source.id) === open) return previous
+              const next = new Set(previous)
+              if (open) next.add(source.id)
+              else next.delete(source.id)
+              return next
+            })
+          }}>
             <summary><source.icon size={17} aria-hidden/><span>{sourceLabel(source.id, snapshot.language, file)}</span><small className="mono">{source.id}</small></summary>
-            <div className="source-preview"><SourcePreview id={source.id} snapshot={snapshot}/>
+            <div className="source-preview">{expanded.has(source.id) && <SourcePreview id={source.id} snapshot={snapshot}/>}
               {file && <div className="source-controls">
                 <Button className="small outline" disabled={disabled} onClick={() => replace(file)}>{t('Replace', 'बदलें')}</Button>
                 <Button className="small outline" disabled={disabled} onClick={() => remove(file.id)}><X size={15} aria-hidden/>{t('Remove', 'हटाएँ')}</Button>

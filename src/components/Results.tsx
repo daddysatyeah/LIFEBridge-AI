@@ -90,14 +90,25 @@ function Brief({ plan, actions, disclaimer, title, previewLabel }: {
   const [reviewed, setReviewed] = useState(false)
   const [feedback, setFeedback] = useState('')
   const preview = useRef<HTMLTextAreaElement>(null)
+  const locationPattern = !fields.location && snapshot.location
+    ? new RegExp(snapshot.location.normalize('NFKC').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'giu')
+    : null
   const brief = [
     title.toUpperCase() + (snapshot.example ? ' · ' + t('SYNTHETIC EXAMPLE', 'काल्पनिक उदाहरण') : ''),
     disclaimer,
     t('Incident type', 'घटना का प्रकार') + ' — ' + localize(snapshot.language, guidance[analysis.category].label),
     ...(fields.location && snapshot.location ? [t('Reported location', 'रिपोर्ट किया गया स्थान') + ' — ' + snapshot.location] : []),
-    ...(fields.sourceDetails ? [analysis.summary, ...claimGroups.flatMap(group => analysis[group].map(item =>
-      localize(snapshot.language, groupLabels[group]) + ' [' + item.sourceIds.join(', ') + '] — ' + item.text
-    ))] : []),
+    ...(fields.sourceDetails ? [
+      ...(!snapshot.location || fields.location ? [analysis.summary] : []),
+      ...claimGroups.flatMap(group => analysis[group]
+        .filter(item => fields.location || !item.sourceIds.includes('L1'))
+        .map(item => {
+          const detail = locationPattern
+            ? item.text.normalize('NFKC').replace(locationPattern, t('[location omitted]', '[स्थान हटाया गया]'))
+            : item.text
+          return localize(snapshot.language, groupLabels[group]) + ' [' + item.sourceIds.join(', ') + '] — ' + detail
+        })),
+    ] : []),
     '', t('Suggested next steps', 'सुझाए गए अगले कदम'), ...actions.map((action, index) => (index + 1) + '. ' + action),
   ].join('\n')
   const content = edited ?? brief

@@ -34,6 +34,11 @@ export function useRecorder(onTake: (take: Take) => void, onError: (reason: stri
   }, [])
 
   const stop = useCallback(() => {
+    if (acquiring.current) {
+      generation.current += 1
+      acquiring.current = false
+      setPending(false)
+    }
     const active = sessionRef.current?.recorder
     if (active?.state === 'recording') active.stop()
   }, [])

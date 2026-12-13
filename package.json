@@ -4,7 +4,7 @@
   "description": "LIFEBridge AI crisis evidence and official help",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/prerender.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
@@ -41,6 +41,6 @@
   },
   "private": true,
   "engines": {
-    "node": ">=22.13.0"
+    "node": "^22.19.0 || ^24.0.0 || >=26.0.0"
   }
 }

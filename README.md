@@ -10,7 +10,7 @@ LIFEBridge organizes incident evidence in English and Hindi. Add text, photos, s
 
 ## Run locally
 
-Use Node 22.13+ and npm.
+Use Node 24 LTS and npm.
 
 ```sh
 npm ci
@@ -30,13 +30,13 @@ The site helps organize reports and provides general guidance. Treat observation
 
 ## Gemini and hosting
 
-The public-facing build can be hosted as static files from `dist/`. Keep Gemini disabled for general access. Local guidance requires no service, key, database or account. Use `npm run build` to generate the static files and `npm run preview` to inspect them.
+The public site can be hosted as static files from `dist/`. The build renders the homepage and emergency directory to HTML, including the 112 link. JavaScript enables reporting and filters. Keep Gemini disabled for general access. Use `npm run build` to generate the files and `npm run preview` to inspect them.
 
-The optional `/api/analyze` handler uses the official GenAI SDK with structured multimodal output. It defaults to the documented stable `gemini-3.8-flash` model. For an organizer-approved, adult-only synthetic evaluation, set `ENABLE_GEMINI_DEMO=true` and `GEMINI_API_KEY` in the server environment. Optional `GEMINI_MODEL` overrides the default. For local evaluation, use the ignored `.env.local` file and restart Vite. Use the host’s secret settings on an approved serverless deployment. See [.env.example](.env.example) and the [Gemini terms](https://ai.google.dev/gemini-api/terms) and [model documentation](https://aistudio.google.com/docs/models/gemini-3.8-flash).
+The optional `/api/analyze` handler uses the official GenAI SDK with structured multimodal output. For an organizer-approved, adult-only synthetic evaluation, create a Google AI Studio authorization key in a project with Generative Language API access and quota for the documented stable `gemini-3.8-flash` model. Set `ENABLE_GEMINI_DEMO=true` and store the key as `GEMINI_API_KEY` in the server environment. `GEMINI_MODEL` is optional and defaults to `gemini-3.8-flash`. For local evaluation add the variables to the ignored `.env.local` and restart Vite. Use the evaluator environment’s secret settings for hosted evaluation. Keep credentials out of client environment variables, Git and chat. [.env.example](.env.example) · [Google AI Studio keys](https://aistudio.google.com/docs/api-key) · [Gemini terms](https://ai.google.dev/gemini-api/terms) · [Model documentation](https://aistudio.google.com/docs/models/gemini-3.8-flash)
 
 Evaluation requires explicit adult/synthetic consent. Send fictional, non-sensitive text and media only. Google processes Gemini inputs under its terms. Images are re-encoded to remove embedded metadata and audio is converted to bounded PCM. Any identifiers visible in images or spoken in audio remain in the input. The gateway checks request origin, consent, source IDs, media dimensions, byte limits and timeouts. Its memory-based limits apply per running instance. A protected hosted evaluation should also enforce limits at the host and restrict evaluator access.
 
-Vercel configuration is prepared locally for review. It includes the Vite output, optional Node function, and security headers. The portal’s Cloud Run field and gateway permission are pending organizer confirmation. [Vercel Vite documentation](https://vercel.com/docs/frameworks/frontend/vite)
+If approved, use the Vercel Vite preset, Node 24, `npm run build`, `dist`, and a same-origin HTTPS Node function at `/api/analyze`. The configured function duration is 30 seconds, the app has a 26-second deadline, and its 4 MB JSON cap fits the platform’s default 4.5 MB. Use a private evaluator preview with host access controls and request limits if enabling Gemini. The per-instance limiter is an additional bound. Confirm the portal’s Cloud Run field, the serverless gateway and organizer reuse rules before publication. Run real English and Hindi multimodal smoke tests with fictional evidence on the approved route. [Vercel Vite](https://vercel.com/docs/frameworks/frontend/vite) · [Node runtime](https://vercel.com/docs/functions/runtimes/node-js) · [Function limits](https://vercel.com/docs/functions/limitations)
 
 ## Checks
 
