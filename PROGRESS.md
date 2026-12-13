@@ -4,14 +4,16 @@
 
 Implemented the approved V6 composition from `25bb550`. The six crisis categories select distinct fictional scene photographs and report categories. The Dynamic Island connects to the live evidence controls, resource directory, current report and emergency mode.
 
+Froze the application at `f784967` and prepared the GitHub and HTTPS release checklist. Release preparation changed documentation only.
+
 ## Verification
 
 The production build, lint and all 49 tests passed. Axe reported zero violations in the audited views. Lighthouse performance measured 100 desktop and 98 mobile on the final build, with 100 for accessibility, best practices and SEO on both. Gemini 3.5 Flash-Lite returned validated live multimodal flood results in English and Hindi. One Hindi attempt mistranscribed the conflicting voice note. Its retry identified the conflict. Production screenshots and check details are in the evaluation notes.
 
 ## Blockers
 
-Vercel URL acceptance, code reuse rules, public deployment and portal verification remain open.
+Vercel URL acceptance, code reuse rules, public GitHub publication, evaluator access and HTTPS verification remain open.
 
 ## Next
 
-Use `GEMINI_MODEL=gemini-3.5-flash-lite` for the verified evaluator configuration. Use 17:00 IST from the supplied notice pending organizer confirmation.
+Use the release checklist in [submission materials](docs/submission.md#release-checklist). Keep public Gemini disabled and use `GEMINI_MODEL=gemini-3.5-flash-lite` on the protected evaluator preview. Use 17:00 IST from the supplied notice pending organizer confirmation.

@@ -10,7 +10,7 @@ LIFEBridge organizes incident evidence in English and Hindi. Add text, photos, s
 
 ## Run locally
 
-Use Node 24 LTS and npm.
+Use Node 26 and npm for the release build. The project also supports Node 24 and Node 22.19 or later on the Node 22 line.
 
 ```sh
 npm ci
@@ -38,7 +38,7 @@ The optional `/api/analyze` handler uses the official GenAI SDK with structured 
 
 Evaluation requires explicit adult/synthetic consent. Send fictional, non-sensitive text and media only. Google processes Gemini inputs under its terms. Images are re-encoded to remove embedded metadata and audio is converted to bounded PCM. Any identifiers visible in images or spoken in audio remain in the input. The gateway checks request origin, consent, source IDs, media dimensions, byte limits and timeouts. Its memory-based limits apply per running instance. A protected hosted evaluation should also enforce limits at the host and restrict evaluator access.
 
-If the portal accepts a Vercel URL, use the Vite preset, Node 24, `npm run build`, `dist`, and a same-origin HTTPS Node function at `/api/analyze`. The configured function duration is 30 seconds, the app has a 26-second deadline, and its 4 MB JSON cap fits the platform’s default 4.5 MB. Use a private evaluator preview with host access controls and request limits if enabling Gemini. The per-instance limiter is an additional bound. Confirm URL acceptance in the portal’s Cloud Run field and organizer reuse rules before publication. Run real English and Hindi multimodal smoke tests with fictional evidence on the approved route. [Vercel Vite](https://vercel.com/docs/frameworks/frontend/vite) · [Node runtime](https://vercel.com/docs/functions/runtimes/node-js) · [Function limits](https://vercel.com/docs/functions/limitations)
+If the portal accepts a Vercel URL, use the Vite preset, Node 26, `npm ci`, `npm run build`, `dist`, and a same-origin HTTPS Node function at `/api/analyze`. The configured function duration is 30 seconds, the app has a 26-second deadline, and its 4 MB JSON cap fits the platform’s 4.5 MB cap. The [release checklist](docs/submission.md#release-checklist) covers public local mode, the protected adult-only Gemini preview, and HTTPS smoke checks. [Vercel Vite](https://vercel.com/docs/frameworks/frontend/vite) · [Node versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) · [Function limits](https://vercel.com/docs/functions/limitations)
 
 ## Checks
 
