@@ -50,11 +50,13 @@ async function encodeSource(item: EvidenceFile): Promise<AnalysisRequest['media'
   return { id: item.id, kind: item.kind, mime: blob.type as AnalysisRequest['media'][number]['mime'], data }
 }
 
-export async function encode(snapshot: Snapshot): Promise<AnalysisRequest> {
+export async function encode(snapshot: Snapshot, signal: AbortSignal): Promise<AnalysisRequest> {
   const media: AnalysisRequest['media'] = []
   let bytes = 0
   for (const file of snapshot.files) {
+    signal.throwIfAborted()
     const encoded = await encodeSource(file)
+    signal.throwIfAborted()
     bytes += Math.floor(encoded.data.length * 3 / 4) - (encoded.data.endsWith('==') ? 2 : encoded.data.endsWith('=') ? 1 : 0)
     if (bytes > limits.total) throw new Error('too-large')
     media.push(encoded)

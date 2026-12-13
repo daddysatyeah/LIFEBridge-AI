@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { ArrowDown, ArrowRight, ArrowUpRight, AudioLines, ImagePlus, LocateFixed, LockKeyhole, MapPin, Mic, ScanLine, Square } from 'lucide-react'
 import { categories, limits, localize } from '../../shared/incident'
 import { guidance } from '../../shared/guidance'
@@ -36,10 +37,16 @@ export default function Studio(props: StudioProps) {
   const t = tr(snapshot.language)
   const occupied = pending || busy || recorder.recording || recorder.pending
   const hasContent = Boolean(snapshot.text.trim() || snapshot.files.length)
+  const heading = useRef<HTMLHeadingElement>(null)
+
+  function cancelAnalysis() {
+    props.cancel()
+    heading.current?.focus()
+  }
   return <section id="report" className="studio-section" aria-labelledby="report-heading">
     <div className="shell studio-shell">
       <div className="section-intro">
-        <h2 id="report-heading" tabIndex={-1}>{t('Your report', 'आपकी रिपोर्ट')}</h2>
+        <h2 id="report-heading" ref={heading} tabIndex={-1}>{t('Your report', 'आपकी रिपोर्ट')}</h2>
         <div className="privacy-stamp"><LockKeyhole size={15} aria-hidden/>{t('Private by default', 'डिफ़ॉल्ट रूप से निजी')}</div>
       </div>
       {danger && <div className="danger-prompt"><p role="alert">{t('Someone may be in immediate danger. Call 112 in India now.', 'किसी को तत्काल खतरा हो सकता है। भारत में अभी 112 पर फ़ोन करें।')}</p><EmergencyLink language={snapshot.language}/></div>}
@@ -93,7 +100,7 @@ export default function Studio(props: StudioProps) {
             <Button className="primary" type="submit" disabled={!hasContent || occupied}>
               {aiEnabled && consent ? t('Analyze with Gemini', 'Gemini से विश्लेषण करें') : t('Build action plan', 'कार्य योजना बनाएँ')}<ArrowRight size={19} aria-hidden/>
             </Button>
-            {busy ? <Button className="outline" onClick={props.cancel}>{t('Cancel analysis', 'विश्लेषण रद्द करें')}</Button> :
+            {busy ? <Button className="outline" onClick={cancelAnalysis}>{t('Cancel analysis', 'विश्लेषण रद्द करें')}</Button> :
               aiEnabled && consent ? <Button className="text-button" disabled={!hasContent || occupied} onClick={() => props.onBuild(true)}>{t('Use local guidance', 'स्थानीय मार्गदर्शन इस्तेमाल करें')}</Button> :
                 <span>{snapshot.example ? t('Illustrated walkthrough', 'चित्रित उदाहरण') : t('Uses local guidance', 'स्थानीय मार्गदर्शन')}</span>}
           </div>

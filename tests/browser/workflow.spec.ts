@@ -291,6 +291,62 @@ test('Gemini failures, quota, invalid output, cancel and offline retain local ac
   await context.setOffline(false)
 })
 
+test('cancelling during media preparation preserves evidence and never posts it', async ({ page }) => {
+  let posts = 0
+  await page.route('**/api/analyze', route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { enabled: true } })
+    posts += 1
+    return route.fulfill({ json: { analysis: sampleAnalysis() } })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Try an example' }).click()
+  await expect(page.locator('.source-list summary').getByText('E1', { exact: true })).toBeVisible()
+  await consent(page)
+  await page.evaluate(() => {
+    const decode = Image.prototype.decode
+    Image.prototype.decode = function () {
+      document.body.dataset.preparingForTest = 'true'
+      return new Promise((resolve, reject) => {
+        window.addEventListener('finish-test-decode', () => {
+          Image.prototype.decode = decode
+          void decode.call(this).then(resolve, reject)
+        }, { once: true })
+      })
+    }
+  })
+  await page.getByRole('button', { name: 'Analyze with Gemini' }).click()
+  await expect(page.locator('body')).toHaveAttribute('data-preparing-for-test', 'true')
+  await page.getByRole('button', { name: 'Cancel analysis' }).click()
+  await expect(page.getByRole('heading', { name: 'Your report' })).toBeFocused()
+  await page.evaluate(() => window.dispatchEvent(new Event('finish-test-decode')))
+  await expect(page.getByRole('status').filter({ hasText: /Analysis cancelled/ })).toBeVisible()
+  await expect(page.locator('.source-list summary').getByText('E1', { exact: true })).toBeVisible()
+  expect(posts).toBe(0)
+})
+
+test('accepts late device coordinates only for the draft that requested them', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.geolocation.getCurrentPosition = success => {
+      window.addEventListener('resolve-test-location', () => {
+        success({
+          coords: { latitude: 28.61, longitude: 77.21, accuracy: 10, altitude: null, altitudeAccuracy: null, heading: null, speed: null },
+          timestamp: Date.now(),
+        } as GeolocationPosition)
+      }, { once: true })
+    }
+  })
+  await page.goto('/')
+  await goReport(page)
+  await page.getByText('Add incident location', { exact: true }).click()
+  await page.getByRole('button', { name: 'Suggest device position' }).click()
+  await expect(page.getByRole('button', { name: /Finding device position/ })).toBeDisabled()
+  await page.getByRole('button', { name: 'Try an example' }).click()
+  await expect(page.getByLabel('What happened?')).toHaveValue(/Rising water/)
+  await page.evaluate(() => window.dispatchEvent(new Event('resolve-test-location')))
+  await expect(page.getByRole('button', { name: 'Suggest device position' })).toBeEnabled()
+  await expect(page.getByText('28.61000, 77.21000', { exact: true })).toHaveCount(0)
+})
+
 test('keyboard entry and WCAG A/AA axe checks on desktop and mobile results', async ({ page }) => {
   await page.goto('/')
   await page.keyboard.press('Tab')

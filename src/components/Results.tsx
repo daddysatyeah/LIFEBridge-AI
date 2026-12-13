@@ -5,6 +5,8 @@ import { guidance, urgencyLabels } from '../../shared/guidance'
 import { claimGroups, localize, orderedIds, potentialDanger } from '../../shared/incident'
 import { knownSources } from '../evidence'
 import type { Plan } from '../evidence'
+import { createRescueBrief } from '../rescueBrief'
+import type { BriefFields } from '../rescueBrief'
 import { SourcePreview, sourceLabel } from './Evidence'
 import { Button, EmergencyLink, LinkButton } from './ui'
 
@@ -83,35 +85,14 @@ export default function Results({ plan }: { plan: Plan }) {
 function Brief({ plan, actions, disclaimer, title, previewLabel }: {
   plan: Plan; actions: string[]; disclaimer: string; title: string; previewLabel: string
 }) {
-  const { analysis, snapshot } = plan
+  const { snapshot } = plan
   const t = tr(snapshot.language)
-  const [fields, setFields] = useState({ sourceDetails: false, location: false })
+  const [fields, setFields] = useState<BriefFields>({ sourceDetails: false, location: false })
   const [edited, setEdited] = useState<string | null>(null)
   const [reviewed, setReviewed] = useState(false)
   const [feedback, setFeedback] = useState('')
   const preview = useRef<HTMLTextAreaElement>(null)
-  const locationPattern = !fields.location && snapshot.location
-    ? new RegExp(snapshot.location.normalize('NFKC').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'giu')
-    : null
-  const brief = [
-    title.toUpperCase() + (snapshot.example ? ' · ' + t('SYNTHETIC EXAMPLE', 'काल्पनिक उदाहरण') : ''),
-    disclaimer,
-    t('Incident type', 'घटना का प्रकार') + ' — ' + localize(snapshot.language, guidance[analysis.category].label),
-    ...(fields.location && snapshot.location ? [t('Reported location', 'रिपोर्ट किया गया स्थान') + ' — ' + snapshot.location] : []),
-    ...(fields.sourceDetails ? [
-      ...(!snapshot.location || fields.location ? [analysis.summary] : []),
-      ...claimGroups.flatMap(group => analysis[group]
-        .filter(item => fields.location || !item.sourceIds.includes('L1'))
-        .map(item => {
-          const detail = locationPattern
-            ? item.text.normalize('NFKC').replace(locationPattern, t('[location omitted]', '[स्थान हटाया गया]'))
-            : item.text
-          return localize(snapshot.language, groupLabels[group]) + ' [' + item.sourceIds.join(', ') + '] — ' + detail
-        })),
-    ] : []),
-    '', t('Suggested next steps', 'सुझाए गए अगले कदम'), ...actions.map((action, index) => (index + 1) + '. ' + action),
-  ].join('\n')
-  const content = edited ?? brief
+  const content = edited ?? createRescueBrief(plan, actions, fields, title, disclaimer)
 
   function toggle(key: keyof typeof fields, checked: boolean) {
     setFields({ ...fields, [key]: checked })

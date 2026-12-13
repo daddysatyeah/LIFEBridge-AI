@@ -68,6 +68,24 @@ export async function validateFile(file: File, kind: EvidenceKind): Promise<Medi
   return mime
 }
 
+export async function prepareAttachment(file: File, kind: EvidenceKind, peaks?: number[]) {
+  const mime = await validateFile(file, kind)
+  const url = URL.createObjectURL(file)
+  try {
+    if (kind === 'audio') {
+      if (!peaks && await audioDuration(url) > limits.seconds) throw new Error('duration')
+    } else {
+      const image = new Image()
+      image.src = url
+      await image.decode().catch(() => { throw new Error('format') })
+    }
+    return { kind, file, mime, url, peaks }
+  } catch (error) {
+    URL.revokeObjectURL(url)
+    throw error
+  }
+}
+
 export async function audioDuration(url: string): Promise<number> {
   return new Promise((resolve, reject) => {
     const audio = document.createElement('audio')

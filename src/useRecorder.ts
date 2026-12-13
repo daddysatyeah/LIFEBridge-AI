@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { limits } from '../shared/incident'
+import type { ReportNotice } from './reportNotices'
 
 const choices = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4']
 type Take = { file: File; peaks: number[] }
@@ -12,7 +13,7 @@ function release(session: Session) {
   void session.audio.close().catch(() => undefined)
 }
 
-export function useRecorder(onTake: (take: Take) => void, onError: (reason: string) => void) {
+export function useRecorder(onTake: (take: Take) => void, onError: (reason: Extract<ReportNotice, 'unsupported' | 'permission' | 'recording' | 'size'>) => void) {
   const [elapsed, setElapsed] = useState(0)
   const [bars, setBars] = useState<number[]>([])
   const [recording, setRecording] = useState(false)
@@ -136,5 +137,5 @@ export function useRecorder(onTake: (take: Take) => void, onError: (reason: stri
       }
     }
   }
-  return { start, stop, elapsed, bars, recording, pending }
+  return { start, stop, elapsed, bars, recording, pending, isActive: () => Boolean(sessionRef.current || acquiring.current) }
 }
