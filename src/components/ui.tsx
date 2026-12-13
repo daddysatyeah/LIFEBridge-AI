@@ -1,5 +1,6 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, PointerEvent } from 'react'
-import { ArrowUpRight, Check, LoaderCircle, Phone, Plus, Radio } from 'lucide-react'
+import { useRef, useState } from 'react'
+import type { AnchorHTMLAttributes, ComponentPropsWithRef, PointerEvent } from 'react'
+import { ArrowUpRight, ImagePlus, MapPin, Mic, Phone, ScanLine, X } from 'lucide-react'
 import { tr } from '../i18n'
 import type { Language } from '../../shared/incident'
 
@@ -8,8 +9,8 @@ function attract(event: PointerEvent<HTMLElement>) {
   const box = event.currentTarget.getBoundingClientRect()
   const x = (event.clientX - box.x) / box.width - .5
   const y = (event.clientY - box.y) / box.height - .5
-  event.currentTarget.style.setProperty('--mx', (x * Math.min(36, box.width * .5)) + 'px')
-  event.currentTarget.style.setProperty('--my', (y * Math.min(22, box.height * .56)) + 'px')
+  event.currentTarget.style.setProperty('--mx', (x * Math.min(46, box.width * .62)) + 'px')
+  event.currentTarget.style.setProperty('--my', (y * Math.min(24, box.height * .62)) + 'px')
 }
 function release(event: PointerEvent<HTMLElement>) {
   event.currentTarget.style.removeProperty('--mx')
@@ -29,7 +30,7 @@ const magneticEvents = {
   onPointerUp: releaseTouch, onPointerCancel: releaseTouch, onLostPointerCapture: releaseTouch,
 }
 
-export function Button({ className = '', children, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
+export function Button({ className = '', children, ...props }: ComponentPropsWithRef<'button'>) {
   return <button type="button" className={'magnet ' + className} {...magneticEvents} {...props}>
     <span className="button-face"><span className="button-content">{children}</span></span>
   </button>
@@ -47,44 +48,89 @@ export function EmergencyLink({ language, className = '' }: { language: Language
 }
 export function Brand() {
   return <a className="brand" href="#" aria-label="LIFEBridge AI">
-    <span className="brand-mark"><svg viewBox="0 0 32 32" aria-hidden>
-      <path d="M4 19h24v2H4zM8 21h2v6H8zm14 0h2v6h-2z" fill="currentColor"/>
-      <path d="M5 17.4 16 6l11 11.4h-3.4L16 9.6l-7.6 7.8zM15 11.5h2v5.9h-2z" fill="currentColor"/>
+    <span className="brand-mark"><svg viewBox="0 0 40 40" fill="none" aria-hidden>
+      <path d="M7 25h6l4-11h6l4 11h6M13 25h14" stroke="currentColor" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round"/>
+      <circle cx="33" cy="25" r="2.4" fill="#e67770"/>
     </svg></span>
     <span>LIFEBridge{' '}<sup>AI</sup></span>
   </a>
 }
-export type Phase = 'idle' | 'recording' | 'analysis' | 'ready'
-export function Island({ phase, language, elapsed, cancel, stop, start }: {
-  phase: Phase; language: Language; elapsed: number; cancel: () => void; stop: () => void; start: () => void
+export type Phase = 'idle' | 'recording' | 'analysis' | 'ready' | 'error'
+
+export function Island({ phase, emergency, language, elapsed, occupied, cancel, stop, record, photo, help, report, openEmergency }: {
+  phase: Phase
+  emergency: boolean
+  language: Language
+  elapsed: number
+  occupied: boolean
+  cancel: () => void
+  stop: () => void
+  record: () => void
+  photo: () => void
+  help: () => void
+  report: () => void
+  openEmergency: () => void
 }) {
+  const [menu, setMenu] = useState<'initial' | 'open' | 'closed'>('initial')
+  const expanded = menu === 'open'
+  const trigger = useRef<HTMLButtonElement>(null)
   const t = tr(language)
-  const labels = {
-    idle: '', recording: t('Recording audio', 'ऑडियो रिकॉर्ड हो रहा है'), analysis: t('Analyzing evidence', 'साक्ष्य का विश्लेषण हो रहा है'),
+  const status = emergency && phase !== 'recording' && phase !== 'analysis' ? t('Emergency', 'आपातकाल') : {
+    idle: t('Ready', 'तैयार'),
+    recording: t('Recording audio', 'रिकॉर्डिंग'),
+    analysis: t('Analyzing evidence', 'विश्लेषण जारी'),
     ready: t('Plan ready', 'योजना तैयार है'),
+    error: t('Needs attention', 'ध्यान दें'),
+  }[phase]
+
+  function choose(action: () => void) {
+    setMenu('closed')
+    trigger.current?.focus({ preventScroll: true })
+    action()
   }
-  const active = phase !== 'idle'
-  return <div className="island" data-phase={phase}>
-    <button className="island-launch" type="button" onClick={start} aria-label={t('Open report editor', 'रिपोर्ट संपादक खोलें')}>
-      <span className="island-brand">{t('Report', 'रिपोर्ट')}</span><span className="island-plus"><Plus size={16} aria-hidden/></span>
+
+  return <div className="island" data-phase={phase} data-emergency={emergency} data-expanded={expanded}
+    onBlur={event => { if (expanded && !event.currentTarget.contains(event.relatedTarget)) setMenu('closed') }}
+    onKeyDown={event => {
+      if (event.key === 'Escape' && expanded) {
+        event.stopPropagation()
+        choose(() => undefined)
+      }
+    }}>
+    <button className="island-launch" type="button" ref={trigger} onClick={() => setMenu(expanded ? 'closed' : 'open')}
+      aria-expanded={expanded} aria-controls="island-actions"
+      aria-label={status + ' · ' + t('Quick actions', 'त्वरित कार्रवाइयाँ')}>
+      <span className="island-dot" aria-hidden/><span>{status}</span>
+      {expanded ? <X size={15} className="island-close" aria-hidden/> : <span className="island-lens" aria-hidden/>}
     </button>
-    <div className="island-drawer" inert={!active}>
+    <span className="visually-hidden" role="status">{status}</span>
+    <div className="island-drawer" id="island-actions" inert={!expanded} aria-hidden={!expanded}>
       <div className="island-clip">
-        <div className="island-panel">
-          <span role="status" className="island-label">
-            {active && <>
-              {phase === 'recording' ? <Radio size={16} className="record-icon" aria-hidden /> : phase === 'analysis' ?
-                <LoaderCircle size={16} className="spin" aria-hidden /> : <Check size={16} aria-hidden />}
-              {labels[phase]}
-            </>}
-          </span>
-          {phase === 'recording' && <>
-            <span className="mono" aria-hidden>{Math.floor(elapsed / 60) + ':' + String(elapsed % 60).padStart(2, '0')}</span>
-            <button type="button" onClick={stop}>{t('Stop', 'रोकें')}</button>
-          </>}
-          {phase === 'analysis' && <button type="button" onClick={cancel}>{t('Cancel', 'रद्द करें')}</button>}
-          {phase === 'ready' && <a href="#results" aria-label={t('Open plan', 'योजना खोलें')}><ArrowUpRight size={16} aria-hidden /></a>}
-        </div>
+        {menu !== 'initial' && <div className="island-panel">
+          <div className="island-menu" role="group" aria-label={t('Quick actions', 'त्वरित कार्रवाइयाँ')}>
+            <Button className="island-option" disabled={occupied && phase !== 'recording'}
+              onClick={() => choose(phase === 'recording' ? stop : record)}>
+              <Mic size={17} aria-hidden/>
+              {phase === 'recording' ? t('Stop recording', 'रिकॉर्डिंग रोकें') : t('Record voice', 'आवाज़ रिकॉर्ड करें')}
+              <span className="island-trailing" aria-hidden>{phase === 'recording' ? Math.floor(elapsed / 60) + ':' + String(elapsed % 60).padStart(2, '0') : <ArrowUpRight size={13}/>}</span>
+            </Button>
+            <Button className="island-option" disabled={occupied} onClick={() => choose(photo)}>
+              <ImagePlus size={17} aria-hidden/>{t('Add photo', 'तस्वीर जोड़ें')}<ArrowUpRight className="island-trailing" size={13} aria-hidden/>
+            </Button>
+            <Button className="island-option" onClick={() => choose(help)}>
+              <MapPin size={17} aria-hidden/>{t('Find nearby help', 'आसपास मदद खोजें')}<ArrowUpRight className="island-trailing" size={13} aria-hidden/>
+            </Button>
+            <Button className="island-option" onClick={() => choose(report)}>
+              <ScanLine size={17} aria-hidden/>{t('View current report', 'मौजूदा रिपोर्ट देखें')}<ArrowUpRight className="island-trailing" size={13} aria-hidden/>
+            </Button>
+            {phase === 'analysis' && <Button className="island-option" onClick={() => choose(cancel)}>
+              <X size={17} aria-hidden/>{t('Cancel analysis', 'विश्लेषण रद्द करें')}
+            </Button>}
+          </div>
+          <button className="island-help" type="button" onClick={() => choose(openEmergency)}>
+            <Phone size={17} aria-hidden/>{t('Emergency help', 'आपातकालीन मदद')}
+          </button>
+        </div>}
       </div>
     </div>
   </div>

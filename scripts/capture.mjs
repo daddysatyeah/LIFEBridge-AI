@@ -13,10 +13,17 @@ try {
   for (const page of [desktop, mobile]) {
     await page.goto(base)
     await page.evaluate(() => document.fonts.ready)
-    await page.locator('.evidence-print img').evaluate(image => image.decode())
+    await page.locator('.scene-image').evaluate(image => image.decode())
   }
   await shot(desktop, 'desktop')
   await shot(mobile, 'mobile')
+  for (const [page, name] of [[desktop, 'island'], [mobile, 'mobile-island']]) {
+    const trigger = page.getByRole('button', { name: /Quick actions/ })
+    await trigger.click()
+    await page.getByRole('button', { name: 'Record voice' }).waitFor()
+    await shot(page, name)
+    await page.keyboard.press('Escape')
+  }
   for (const [page, name] of [[desktop, 'emergency'], [mobile, 'mobile-emergency']]) {
     await page.getByRole('button', { name: 'Emergency help', exact: true }).click()
     await page.getByRole('region', { name: 'Emergency help in India' }).waitFor()

@@ -1,6 +1,6 @@
 # Evaluation
 
-Verification history through the V5 redesign of checkpoint `9e1b469` on 13 December 2026. The screenshots show the production frontend with fictional evidence.
+Verification history through the approved V6 redesign of checkpoint `25bb550` on 13 December 2026. The screenshots show the production frontend with fictional evidence.
 
 ## Problem statement coverage
 
@@ -17,16 +17,16 @@ Verification history through the V5 redesign of checkpoint `9e1b469` on 13 Decem
 
 - **Code quality.** Replaced a TypeScript parameter property that prevented the function from loading under native Node. Fixed a duplicated results section caused by sibling key collisions on re-analysis. Unit tests invoke the real function entry point without a transpiler. The production build prerenders the initial React tree and hydrates it in the browser.
 - **Security.** The brief omits location-linked claims and masks the entered location in included source text while the exact-location option is off. Review still matters for alternate spellings and other identifiers. Generated short dial codes, invalid sources, and oversized or malformed evidence are rejected. The provider tests intercept the outbound SDK call. Live model resistance to prompt injection remains unverified.
-- **Efficiency.** Initial HTML makes 112 and the full directory usable before JavaScript. CSS skips offscreen layout. The hero uses one 74 kB WebP and a single SVG path for the waveform. Initial JavaScript is about 97 kB gzip. The Gemini schema and media preparation remain on demand.
+- **Efficiency.** Initial HTML makes 112 and the full directory usable before JavaScript. CSS skips offscreen layout. The hero requests one situation image at a time, with a 48 kB mobile WebP for the default flood scene. The Gemini schema and media preparation remain on demand.
 - **Testing.** The browser suite exercises all six categories in both languages, English and Hindi audio with a stubbed Gemini response, location redaction, print pagination, sharing and failure recovery. An unanswered microphone request can be abandoned in the UI. Speech fixtures were synthesized locally with eSpeak NG through Spellophone.
 - **Accessibility.** The mobile 112 action sits in the sticky header clear of reading and form content. The Dynamic Island expands downward and announces the current operation. Keyboard focus, reduced motion, the exit from the source dialog, fixed click bounds and mobile touch compression have browser checks. Physical-device assistive technology and the OS share sheet remain open.
 - **PS alignment.** Report results open the directory in its suggested filter. The rechecked directory cites official pages for 112, the child helpline, the Delhi shelter control room and food supply offices. Local guidance covers the six categories, with district-level shelter listings limited to the curated locations. A credentialed Gemini run remains open.
 
 ## Visual review
 
-The V5 redesign uses the approved centered hero and original evidence objects. The three preview stages highlight how fictional evidence becomes an incident report and checklist. The art stays separate from the working draft. Large and small magnetic controls have independently moving faces and fixed hit areas. Emergency mode reveals a direct 112 link before the background transition completes, and the Dynamic Island shows real recording, analysis and plan status.
+V6 uses the supplied two-column composition and a single fictional situation image. Gather, Understand and Act change the image annotations. The category strip switches the preview and preselects the report category. Large and small magnetic controls have moving faces and fixed hit areas. The Dynamic Island connects to recording, the photo picker, the verified directory, report navigation and emergency mode. Its status reflects recording, analysis, report readiness, errors and emergency mode.
 
-The [fictional flood image](../public/flood-example.webp) was generated with the built-in ImageGen tool and encoded as a 640 × 480 WebP. The waveform is sampled from the synthetic English speech fixture.
+The six [fictional scene images](../public/) were generated with the built-in ImageGen tool and encoded as WebP. The flood scene reuses the V5 original at 840 px and 640 px widths. The other originals show a low-speed road accident, a clinic ambulance, an empty bus stop, a ration distribution point and a cordoned-off lane. The waveform is sampled from the synthetic English speech fixture.
 
 <details>
 <summary>Image generation prompt</summary>
@@ -36,6 +36,10 @@ Generate one realistic still photograph for the LIFEBridge emergency evidence we
 </details>
 
 ## Release verification
+
+The V6 production build, TypeScript and ESLint passed. All 31 Vitest and 18 Chromium tests passed. Axe reported zero A/AA violations in the audited views. At seven widths from 320 to 1920 px in English and Hindi, the responsive tests verified reflow and checked that the collapsed and expanded Island leave the header controls clear. A production tablet screenshot confirmed that 112 remains visible above the expanded menu. A clean staged install and build reproduced all 20 output files after normalizing text line endings. npm audit reported zero vulnerabilities. The configured Gemini key was absent from the browser output and Git objects. The tracked tree is 2.57 MB.
+
+Earlier verified checkpoints:
 
 The V5 production build and TypeScript passed. All 31 Vitest and 16 Chromium browser tests passed. After changing the hero motion to start on interaction, four targeted browser tests passed again, covering liquid hover, emergency mode, axe and reflow. Axe found zero A/AA violations in the audited views. The responsive review checked both languages at 320, 390, 430, 768, 1024, 1440 and 1920 px for overflow and overlapping header controls. WebKit at 390 px passed photo decoding, emergency mode and the Hindi flood walkthrough.
 
@@ -55,13 +59,18 @@ Lighthouse 13.8.0 and local Chrome used the production build on loopback. Scores
 | V5 initial desktop | 90 | 100 | 100 | 100 | 0.59 s | 231 ms | 0.000 |
 | V5 final mobile | 98 | 100 | 100 | 100 | 0.78 s | 176 ms | 0.000 |
 | V5 final desktop | 100 | 100 | 100 | 100 | 0.52 s | 24 ms | 0.000 |
+| V6 before tablet fix, mobile | 99 | 100 | 100 | 100 | 1.29 s | 118 ms | 0.000 |
+| V6 final mobile | 98 | 100 | 100 | 100 | 1.22 s | 165 ms | 0.000 |
+| V6 final desktop | 100 | 100 | 100 | 100 | 0.36 s | 0 ms | 0.000 |
 
-V5 moves floating artwork motion from startup to pointer interaction and retains the evidence-stage transitions. Both final runs met the LCP and CLS targets. Lighthouse CPU benchmark values varied across runs. The reports and traces are in the ignored `.lighthouse/` directory under `v5-*`.
+The V6 runs met the LCP and CLS targets. Asset improvements include system English fonts, a preloaded responsive flood image and lazy rendering of the Island menu. Mobile traces showed style and layout as the largest main-thread cost. CPU and blocking times varied across local runs. The final reports and traces are in the ignored `.lighthouse/` directory under `v6-post-tablet-*`. Lighthouse’s separate Agentic Browsing category scored 50 on both form factors. It passed the agent accessibility tree and layout stability checks and flagged missing `llms.txt` and agent-readiness metadata.
 
 ## Live status
 
 The entrant confirmed organizer permission for the Gemini gateway. The first project was denied free-tier generation with HTTP 403. On the replacement project, the `gemini-3.8-flash` diagnostic returned upstream HTTP 503, so live verification used `gemini-3.5-flash-lite`. Initial responses showed that an unspecified category could override the evidence and that text could be cited as a visual observation. The server now omits an unspecified hint and constrains visual observations to the request’s actual visual sources. [Google’s project eligibility guidance](https://aistudio.google.com/docs/troubleshooting#free-tier-unavailable) · [Gemini 3.5 Flash-Lite](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite)
 
 The final server revision returned HTTP 200 with validated output for seven fictional browser cases. Road accident, missing person and public safety were exercised in English. Medical emergency and food shortage were exercised in Hindi. The flood case passed in both languages with text, a synthetic photo, a screenshot and a voice recording. Both flood results classified potential urgency as immediate, cited the road-access conflict to the text and audio, recorded unknowns, opened the original source, showed official help and downloaded a Rescue Brief after review. The earlier transport and failure checks used fixtures. These live results cover the scenarios tested on loopback.
+
+V6 live regression exercised the same bilingual flood case through the rebuilt frontend. English passed on the first run. The first Hindi response classified the risk correctly and produced a brief, but mistranscribed the voice note and missed the expected conflict. A Hindi retry passed every case assertion, including the conflicting sources. These results show that transcription and conflict detection can vary across runs.
 
 The public organizer listing points to Hack2Skill, where the submission area requires sign-in. Portal acceptance of a Vercel URL, reuse rules, and hosted HTTPS verification remain open. [Organizer listing](https://unstop.com/hackathons/promptwars-x-nexora-promptwars-x-nexora-nexora-navyug-1817824)

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Globe, LifeBuoy, X } from 'lucide-react'
+import { ArrowUpRight, Phone } from 'lucide-react'
 import { limits, potentialDanger } from '../shared/incident'
 import type { Language, ResourceType } from '../shared/incident'
 import { audioDuration, exampleText, knownSources, localAnalysis, validateFile } from './evidence'
@@ -7,7 +7,7 @@ import type { EvidenceFile, EvidenceKind, Plan, Snapshot } from './evidence'
 import { tr } from './i18n'
 import { useRecorder } from './useRecorder'
 import { officialEmergency } from './resources'
-import { Brand, Button, EmergencyLink, Island } from './components/ui'
+import { Brand, Button, EmergencyLink, Island, LinkButton } from './components/ui'
 import { CategoryNav, Hero } from './components/Hero'
 import Studio from './components/Studio'
 import { Resources } from './components/Resources'
@@ -142,7 +142,8 @@ export default function App() {
   }
 
   const recorder = useRecorder(take => { void attach(take.file, 'audio', undefined, take.peaks) }, setNotice)
-  const phase = recorder.recording ? 'recording' : busy ? 'analysis' : plan ? 'ready' : 'idle'
+  const phase = recorder.recording ? 'recording' : busy ? 'analysis' : notice && notice !== 'cancelled' ? 'error' : plan ? 'ready' : 'idle'
+  const occupied = busy || pending || recorder.recording || recorder.pending
 
   function focusReport() {
     const heading = document.getElementById('report-heading')
@@ -153,6 +154,20 @@ export default function App() {
   function startReport() {
     if (location.hash !== '#report') history.pushState(null, '', '#report')
     focusReport()
+  }
+
+  function viewReport() {
+    if (!plan) {
+      startReport()
+      return
+    }
+    document.getElementById('results-title')?.focus({ preventScroll: true })
+    document.getElementById('results')?.scrollIntoView()
+  }
+
+  function findHelp() {
+    document.getElementById('resources')?.scrollIntoView()
+    document.getElementById('resource-location')?.focus({ preventScroll: true })
   }
 
   async function loadExample() {
@@ -259,45 +274,48 @@ export default function App() {
     <header className="site-header" id="top" data-emergency={emergencyOpen}>
       <div className="shell header-grid">
         <Brand/>
-        <Island phase={phase} language={language} elapsed={recorder.elapsed} cancel={cancel} stop={recorder.stop} start={startReport}/>
+        <Island phase={phase} emergency={emergencyOpen} language={language} elapsed={recorder.elapsed} occupied={occupied}
+          cancel={cancel} stop={recorder.stop}
+          record={() => { startReport(); void recorder.start() }}
+          photo={() => { startReport(); pick('image') }}
+          help={findHelp} report={viewReport} openEmergency={() => setEmergencyOpen(true)}/>
         <div className="header-right">
           <a href="#resources" className="header-directory">{t('Find help', 'मदद खोजें')}</a>
-          <div className="language-control"><Globe size={17} aria-hidden/>
+          <div className="language-control">
             <select aria-label={t('Language', 'भाषा')} value={language} onChange={event => switchLanguage(event.currentTarget.value as Language)} disabled={busy}>
               <option value="en">EN</option><option value="hi" lang="hi">हिन्दी</option>
             </select>
           </div>
-          <button className="emergency-toggle" type="button" ref={emergencyToggle}
+          <Button className="emergency-toggle" ref={emergencyToggle}
             aria-label={t('Emergency help', 'आपातकालीन मदद')} aria-expanded={emergencyOpen} aria-controls="emergency-help"
             onClick={() => emergencyOpen ? closeEmergency() : setEmergencyOpen(true)}>
-            <LifeBuoy size={17} aria-hidden/><span>{t('Emergency', 'आपातकाल')}</span>
-          </button>
+            <Phone size={17} aria-hidden/><span>{t('Emergency', 'आपातकालीन मदद')}</span>
+          </Button>
           <EmergencyLink language={language}/>
         </div>
       </div>
     </header>
     <main>
-      <section className="emergency-panel" id="emergency-help" aria-labelledby="emergency-heading" hidden={!emergencyOpen}
+      <section className="emergency-panel" id="emergency-help" aria-label={t('Emergency help in India', 'भारत में आपातकालीन मदद')} hidden={!emergencyOpen}
         onKeyDown={event => { if (event.key === 'Escape') closeEmergency() }}>
         <div className="shell emergency-row">
           <div className="emergency-intro"><span className="emergency-signal" aria-hidden/>
-            <div><h2 ref={emergencyHeading} tabIndex={-1} id="emergency-heading">{t('Emergency help in India', 'भारत में आपातकालीन मदद')}</h2>
-              <p>{t('If anyone is in immediate danger, call 112 from a safe place.', 'अगर कोई तत्काल खतरे में है, सुरक्षित स्थान से 112 पर फ़ोन करें।')}</p></div>
+            <div><h2 ref={emergencyHeading} tabIndex={-1} id="emergency-heading">{t('Immediate danger?', 'तत्काल खतरा है?')}</h2>
+              <p>{t('Call 112. Do not wait for AI.', '112 पर फ़ोन करें। एआई का इंतज़ार न करें।')}</p></div>
           </div>
           <div className="emergency-actions">
             <EmergencyLink className="emergency-call" language={language}/>
-            <a className="text-link" href={officialEmergency} target="_blank" rel="noreferrer">{t('Official 112 information', '112 की आधिकारिक जानकारी')}<ArrowUpRight size={15} aria-hidden/></a>
-            <button type="button" className="emergency-exit" aria-label={t('Close emergency mode', 'आपातकालीन मोड बंद करें')} onClick={closeEmergency}><X size={19} aria-hidden/></button>
+            <LinkButton className="outline" href={officialEmergency} target="_blank" rel="noreferrer">{t('Official help', 'आधिकारिक मदद')}<ArrowUpRight size={15} aria-hidden/></LinkButton>
+            <Button className="outline" aria-label={t('Exit mode · Close emergency mode', 'मोड बंद करें · आपातकालीन मोड बंद करें')} onClick={closeEmergency}>{t('Exit mode', 'मोड बंद करें')}</Button>
             <a className="text-link emergency-directory" href="#resources">{t('Find local help', 'स्थानीय मदद खोजें')}<ArrowUpRight size={14} aria-hidden/></a>
           </div>
         </div>
       </section>
-      <Hero language={language} count={count} ready={Boolean(plan)} start={startReport}
-        disabled={busy || pending || recorder.recording || recorder.pending}
+      <Hero language={language} category={snapshot.category} count={count} ready={Boolean(plan)} start={startReport}
+        disabled={occupied}
         example={() => count && !snapshot.example ? exampleDialog.current?.showModal() : void loadExample()}/>
       <CategoryNav language={language} selected={snapshot.category} disabled={busy} onSelect={category => {
         if (category !== current.current.category) change({ ...current.current, category, example: false })
-        startReport()
       }}/>
       <Studio snapshot={snapshot} pending={pending} busy={busy} recorder={recorder} aiEnabled={aiEnabled} consent={consent}
         danger={potentialDanger(snapshot.text) && !snapshot.example} notice={notice ? t(...(Object.hasOwn(notices, notice) ? notices[notice]! : notices.format!)) : ''}

@@ -68,19 +68,12 @@ export function EvidenceTray({ snapshot, disabled, remove, replace }: {
     ...(snapshot.location ? [{ id: 'L1', icon: MapPin }] : []),
   ]
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
-  return <aside className="evidence-tray" aria-label={t('Evidence board', 'साक्ष्य बोर्ड')}>
-    <div className="tray-heading"><h3>{t('Evidence board', 'साक्ष्य बोर्ड')}</h3><span className="mono">{String(sources.length).padStart(2, '0')}</span></div>
-    {sources.length === 0 ? <div className="tray-empty">
-      <svg width="112" height="80" viewBox="0 0 112 80" fill="none" aria-hidden>
-        <rect x="31" y="9" width="54" height="44" rx="5" transform="rotate(14 31 9)" stroke="#aaaab0"/>
-        <rect x="22" y="20" width="54" height="44" rx="5" transform="rotate(-10 22 20)" fill="#fff" stroke="#92929a"/>
-        <path d="m36 48 9-10 9 5 9-12 10 9" stroke="#7b7b84" strokeWidth="1.1" strokeLinejoin="round"/>
-        <circle cx="37" cy="32" r="3" fill="#cbcbcf"/>
-        <path d="M8 29v-8h8m87 30v8h-8M52 74h13" stroke="#afafb6" strokeLinecap="round"/>
-      </svg>
-      <strong>{t('Your sources appear here', 'आपके स्रोत यहाँ दिखेंगे')}</strong>
-      <p>{t('Open any source to review it before building a plan.', 'योजना बनाने से पहले किसी भी स्रोत को खोलकर देखें।')}</p>
-    </div> : <ul className="source-list">
+  return <aside className="evidence-tray" aria-labelledby="evidence-heading">
+    <div className="tray-heading">
+      <h3 id="evidence-heading">{t('Your evidence', 'आपका साक्ष्य')}</h3>
+      <span className="mono">{String(sources.length).padStart(2, '0')} {t(sources.length === 1 ? 'source' : 'sources', 'स्रोत')}</span>
+    </div>
+    {sources.length === 0 ? <p className="tray-empty">{t('No sources yet.', 'अभी कोई स्रोत नहीं है।')}</p> : <ul className="source-list">
       {sources.map(source => {
         const file = 'file' in source ? source.file : undefined
         return <li key={source.id}>

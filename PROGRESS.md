@@ -2,15 +2,15 @@
 
 ## Completed
 
-Redesigned the frontend from `9e1b469` using the approved V5 and FINN references. The centered hero uses fictional flood evidence, magnetic pill controls, a state-driven Dynamic Island and a dedicated emergency mode with direct 112 access. Updated production screenshots cover both layouts and emergency mode.
+Implemented the approved V6 composition from `25bb550`. The six crisis categories select distinct fictional scene photographs and report categories. The Dynamic Island connects to the live evidence controls, resource directory, current report and emergency mode.
 
 ## Verification
 
-Production build, 31 unit tests and 16 browser tests passed, followed by four targeted checks after the motion refinement. Both languages fit all seven required widths. Final Lighthouse performance measured 100 desktop and 98 mobile, with all other categories at 100. The preserved Gemini checkpoint produced seven validated live responses across all six crisis categories.
+The production build, lint and all 49 tests passed. Axe reported zero violations in the audited views. Lighthouse performance measured 100 desktop and 98 mobile on the final build, with 100 for accessibility, best practices and SEO on both. Gemini 3.5 Flash-Lite returned validated live multimodal flood results in English and Hindi. One Hindi attempt mistranscribed the conflicting voice note. Its retry identified the conflict. Production screenshots and check details are in the evaluation notes.
 
 ## Blockers
 
-Gemini 3.8 Flash returned an upstream HTTP 503 during evaluation. Flash-Lite had one quota response during iteration and passed the pending cases after cooldown. Vercel URL acceptance, code reuse rules, public deployment and portal verification remain open.
+Vercel URL acceptance, code reuse rules, public deployment and portal verification remain open.
 
 ## Next
 

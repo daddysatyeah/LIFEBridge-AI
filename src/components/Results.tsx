@@ -45,27 +45,27 @@ export default function Results({ plan }: { plan: Plan }) {
       {urgency === 'immediate' && !snapshot.example && <EmergencyLink language={snapshot.language}/>}
     </div>
     <div className="results-grid">
-      <div>
+      <div className="priority-actions">
         <h3>{t('What to do first', 'पहले क्या करें')}</h3>
         <ol className="action-list">{actions.map(action => <li key={action}>{action}</li>)}</ol>
         <a className="text-link" href="#resources">{t('Browse official help', 'आधिकारिक मदद देखें')} <ArrowDown size={15} aria-hidden/></a>
+        <div className="follow-up">
+          <h3>{t('What responders may ask', 'बचावकर्मी क्या पूछ सकते हैं')}</h3>
+          <ul className="question-list">{questions.map(question => <li key={question}><ChevronRight size={16} aria-hidden/>{question}</li>)}</ul>
+          <a className="text-link" href="#report">{t('Add what you learn', 'नई जानकारी जोड़ें')} <ArrowUpRight size={15} aria-hidden/></a>
+        </div>
       </div>
-      <div>
-        <h3>{t('What responders may ask', 'बचावकर्मी क्या पूछ सकते हैं')}</h3>
-        <ul className="question-list">{questions.map(question => <li key={question}><ChevronRight size={16} aria-hidden/>{question}</li>)}</ul>
-        <a className="text-link" href="#report">{t('Add what you learn', 'नई जानकारी जोड़ें')} <ArrowUpRight size={15} aria-hidden/></a>
+      <div className="claim-panel">
+        <div className="claim-title"><div><h3>{t('Evidence & uncertainty', 'साक्ष्य और अनिश्चितता')}</h3><p>{analysis.summary}</p></div>
+          <span className="mono">{sourceCount} {t(sourceCount === 1 ? 'SOURCE' : 'SOURCES', 'स्रोत')}</span></div>
+        {claimGroups.map(group => <details key={group} open={group === 'reported' || group === 'conflicts' && analysis[group].length > 0}>
+          <summary>{localize(snapshot.language, groupLabels[group])}<small className="mono">{analysis[group].length}</small></summary>
+          {analysis[group].length ? <ul>{analysis[group].map((item, index) => <li key={index}><span dir="auto">{item.text}</span>
+            <div>{item.sourceIds.map(id => <Button className="small outline source-token" key={id} onClick={() => setInspected(id)}
+              aria-label={t('Inspect source ', 'स्रोत देखें ') + id}>{id} <ArrowUpRight size={12} aria-hidden/></Button>)}</div>
+          </li>)}</ul> : <p>{t('None in this review.', 'इस समीक्षा में कोई नहीं।')}</p>}
+        </details>)}
       </div>
-    </div>
-    <div className="claim-panel">
-      <div className="claim-title"><div><h3>{t('What the report says', 'रिपोर्ट में क्या कहा गया है')}</h3><p>{analysis.summary}</p></div>
-        <span className="mono">{sourceCount} {t(sourceCount === 1 ? 'SOURCE' : 'SOURCES', 'स्रोत')}</span></div>
-      {claimGroups.map(group => <details key={group} open={group === 'reported' || group === 'conflicts' && analysis[group].length > 0}>
-        <summary>{localize(snapshot.language, groupLabels[group])}<small className="mono">{analysis[group].length}</small></summary>
-        {analysis[group].length ? <ul>{analysis[group].map((item, index) => <li key={index}><span dir="auto">{item.text}</span>
-          <div>{item.sourceIds.map(id => <Button className="small outline source-token" key={id} onClick={() => setInspected(id)}
-            aria-label={t('Inspect source ', 'स्रोत देखें ') + id}>{id} <ArrowUpRight size={12} aria-hidden/></Button>)}</div>
-        </li>)}</ul> : <p>{t('None in this review.', 'इस समीक्षा में कोई नहीं।')}</p>}
-      </details>)}
     </div>
     <dialog ref={sourceDialog} className="source-dialog" aria-labelledby="source-dialog-title" onClose={() => setInspected(null)}>
       {inspected && <>

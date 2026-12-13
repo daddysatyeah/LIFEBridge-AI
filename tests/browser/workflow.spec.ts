@@ -148,7 +148,7 @@ test('audio recording, file validation, remove and replace preserve source IDs',
   await input.setInputFiles({ name: 'test.wav', mimeType: 'audio/wav', buffer: Buffer.from(createWave(new Float32Array(sampleRate))) })
   await expect(page.locator('summary').getByText('E1', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Remove', exact: true }).click()
-  await expect(page.getByText('Your sources appear here')).toBeVisible()
+  await expect(page.getByText('No sources yet.')).toBeVisible()
 })
 
 test('permissions, geolocation confirmation and unsupported media recorder', async ({ page, context }) => {
@@ -276,9 +276,10 @@ test('Gemini failures, quota, invalid output, cancel and offline retain local ac
   response = 'invalid'
   await analyze.click()
   await expect(page.getByText(/did not pass validation/)).toBeVisible()
+  await expect(page.getByRole('button', { name: /Needs attention.*Quick actions/ })).toBeVisible()
   response = 'wait'
   await analyze.click()
-  await expect(page.getByText('Analyzing evidence', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Analyzing evidence.*Quick actions/ })).toBeVisible()
   await page.getByRole('button', { name: 'Cancel analysis' }).click()
   await expect(page.getByText(/Analysis cancelled/)).toBeVisible()
   await context.setOffline(true)
@@ -309,14 +310,31 @@ test('layout reflows from 320 to 1920 and has no unhandled page errors', async (
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  for (const width of [320, 390, 430, 768, 1024, 1440, 1920]) {
-    await page.setViewportSize({ width, height: 900 })
-    await expect(page.getByRole('link', { name: 'Start a report' })).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  const language = page.locator('.language-control select')
+  const island = page.locator('.island-launch')
+  const overlapsHeader = () => island.evaluate(launch => {
+    const islandBounds = launch.getBoundingClientRect()
+    return [...document.querySelectorAll('.header-grid > a, .header-right')].some(control => {
+      const bounds = control.getBoundingClientRect()
+      return islandBounds.left < bounds.right && islandBounds.right > bounds.left
+        && islandBounds.top < bounds.bottom && islandBounds.bottom > bounds.top
+    })
+  })
+  for (const locale of ['en', 'hi']) {
+    await language.selectOption(locale)
+    for (const width of [320, 390, 430, 768, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      expect(await overlapsHeader()).toBe(false)
+      await island.click()
+      await expect(island).toHaveAttribute('aria-expanded', 'true')
+      expect(await overlapsHeader()).toBe(false)
+      await page.keyboard.press('Escape')
+    }
   }
   await page.setViewportSize({ width: 320, height: 780 })
-  await page.getByLabel('Language', { exact: true }).selectOption('hi')
   await page.getByRole('button', { name: 'उदाहरण देखें' }).click()
   await page.getByRole('button', { name: 'कार्य योजना बनाएँ' }).click()
   await expect(page.getByRole('heading', { name: 'आपकी कार्य योजना।' })).toBeVisible()
