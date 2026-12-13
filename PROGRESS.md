@@ -6,13 +6,17 @@ Implemented the approved V6 composition from `25bb550`. The six crisis categorie
 
 Froze the application at `f784967` and prepared the GitHub and HTTPS release checklist. Release preparation changed documentation only.
 
+Published the baseline with its Git history to [LIFEBridge AI on GitHub](https://github.com/daddysatyeah/LIFEBridge-AI). The final candidate preserves the V6 frontend and adds gateway stream handling, the verified Flash-Lite default and release regression checks.
+
 ## Verification
 
 The production build, lint and all 49 tests passed. Axe reported zero violations in the audited views. Lighthouse performance measured 100 desktop and 98 mobile on the final build, with 100 for accessibility, best practices and SEO on both. Gemini 3.5 Flash-Lite returned validated live multimodal flood results in English and Hindi. One Hindi attempt mistranscribed the conflicting voice note. Its retry identified the conflict. Production screenshots and check details are in the evaluation notes.
 
+The competition candidate passed 53 tests. Final loopback checks passed in English and Hindi. The English route returned intermittent HTTP 502 before a successful diagnostic run. [Evaluation evidence](docs/evaluation.md#release-verification)
+
 ## Blockers
 
-Vercel URL acceptance, code reuse rules, public GitHub publication, evaluator access and HTTPS verification remain open.
+Vercel GitHub authorization, portal URL acceptance, evaluator access and hosted HTTPS verification remain open.
 
 ## Next
 

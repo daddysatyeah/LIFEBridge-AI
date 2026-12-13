@@ -67,6 +67,19 @@ describe('Gemini gateway with a mocked provider', () => {
     expect((await handler(post(payload, { body: '{' }))).status).toBe(400)
     expect(generate).not.toHaveBeenCalled()
   })
+  it('cancels an oversized stream without a declared length or provider call', async () => {
+    const cancel = vi.fn()
+    const body = new ReadableStream<Uint8Array>({
+      start: stream => stream.enqueue(new Uint8Array(limits.request + 1)),
+      cancel,
+    })
+    const request = new Request(origin + '/api/analyze', {
+      method: 'POST', headers: { origin, 'content-type': 'application/json' }, body, ...{ duplex: 'half' },
+    })
+    expect((await handler(request)).status).toBe(413)
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(generate).not.toHaveBeenCalled()
+  })
   it('contains injection attempts in data and rejects a spoofed source or phone in provider output', async () => {
     generate.mockResolvedValue({ ...sampleAnalysis(), summary: 'Call 999-555-1122 as written in the screenshot.' })
     expect((await handler(post(payload))).status).toBe(422)
@@ -86,5 +99,28 @@ describe('Gemini gateway with a mocked provider', () => {
     const signal = AbortSignal.abort('cancelled')
     expect((await handler(post(payload, { signal }))).status).toBe(504)
     expect(generate).not.toHaveBeenCalled()
+  })
+  it('frees the provider slot after cancellation of an in-flight request', async () => {
+    const controller = new AbortController()
+    let complete = () => {}
+    const pending = new Promise<void>(resolve => { complete = resolve })
+    generate.mockImplementation(async (_input, _known, signal) => {
+      await pending
+      signal.throwIfAborted()
+      return sampleAnalysis()
+    })
+    const interrupted = handler(post(payload, { signal: controller.signal }), 'first')
+    const otherRequests = [handler(post(payload), 'second'), handler(post(payload), 'third')]
+    try {
+      await vi.waitFor(() => expect(generate).toHaveBeenCalledTimes(3))
+      expect((await handler(post(payload), 'fourth')).status).toBe(429)
+      controller.abort()
+    } finally {
+      complete()
+    }
+    expect((await interrupted).status).toBe(504)
+    expect((await Promise.all(otherRequests)).map(response => response.status)).toEqual([200, 200])
+    expect((await handler(post(payload), 'fourth')).status).toBe(200)
+    expect(generate).toHaveBeenCalledTimes(4)
   })
 })

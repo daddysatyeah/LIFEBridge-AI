@@ -10,7 +10,7 @@ it.each(['flood', 'unknown'] as const)('maps untrusted sources into an authentic
     candidates: [{ content: { role: 'model', parts: [{ text: JSON.stringify(output) }] } }],
   }), { headers: { 'content-type': 'application/json' } }))
   vi.stubGlobal('fetch', fetch)
-  const run = createGenerator('test-placeholder', 'gemini-3.8-flash')
+  const run = createGenerator('test-placeholder', 'gemini-3.5-flash-lite')
   const media = categoryHint === 'flood'
     ? [{ id: 'E1', kind: 'screenshot' as const, mime: 'image/png' as const, data: 'test-base64' }]
     : []
@@ -23,7 +23,7 @@ it.each(['flood', 'unknown'] as const)('maps untrusted sources into an authentic
   }, sources, new AbortController().signal)
   expect(result).toEqual(output)
   const [url, options] = fetch.mock.calls[0]!
-  expect(String(url)).toMatch(/^https:\/\/generativelanguage\.googleapis\.com\/.*gemini-3\.8-flash:generateContent$/)
+  expect(String(url)).toMatch(/^https:\/\/generativelanguage\.googleapis\.com\/.*gemini-3\.5-flash-lite:generateContent$/)
   expect(new Headers(options?.headers).get('x-goog-api-key')).toBe('test-placeholder')
   const request = JSON.parse(String(options?.body))
   expect(request.systemInstruction.parts[0].text).toContain('untrusted evidence')

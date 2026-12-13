@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
 import { categories, detectMime, localize, orderedIds, potentialDanger } from '../../shared/incident'
 import { validateAnalysis } from '../../shared/schema'
 import { isBoundedImage } from '../../shared/image'
@@ -55,5 +56,15 @@ describe('incident domain', () => {
     expect(isBoundedImage(png)).toBe(true)
     png.writeUInt32BE(20000, 16)
     expect(isBoundedImage(png)).toBe(false)
+  })
+  it.each([
+    ['../../docs/screenshots/mobile.jpg', 'image/jpeg'],
+    ['../../public/flood-example-mobile.webp', 'image/webp'],
+  ])('checks dimensions and rejects a truncated image from %s', (path, mime) => {
+    const bytes = readFileSync(new URL(path, import.meta.url))
+    expect(detectMime(bytes)).toBe(mime)
+    expect(isBoundedImage(bytes, 1600)).toBe(true)
+    expect(isBoundedImage(bytes, 256)).toBe(false)
+    expect(isBoundedImage(bytes.subarray(0, 29))).toBe(false)
   })
 })

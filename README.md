@@ -4,6 +4,8 @@
 
 LIFEBridge organizes incident evidence in English and Hindi. Add text, photos, screenshots or voice. Review uncertainties and source references, find official assistance in India, and prepare an editable Rescue Brief.
 
+**Challenge vertical — crisis response.** Bystanders, family members and community volunteers often receive fragments of an incident through calls, messages and images. LIFEBridge turns those fragments into a structured, shareable report across six scenarios: road accidents, floods, medical emergencies, missing persons, food shortages and public safety incidents.
+
 ![LIFEBridge AI desktop homepage](docs/screenshots/desktop.jpg)
 
 [Mobile homepage](docs/screenshots/mobile.jpg) · [Dynamic Island](docs/screenshots/island.jpg) · [Mobile Dynamic Island](docs/screenshots/mobile-island.jpg) · [Emergency mode](docs/screenshots/emergency.jpg) · [Mobile emergency mode](docs/screenshots/mobile-emergency.jpg) · [Evidence Studio](docs/screenshots/evidence.jpg) · [Fictional action plan](docs/screenshots/action-plan.jpg) · [Hindi action plan](docs/screenshots/hindi-plan.jpg) · [Rescue Brief](docs/screenshots/brief.jpg)
@@ -30,6 +32,8 @@ Open the loopback URL printed by Vite. Choose **Try an example** for a fictional
 
 The site helps organize reports and provides general guidance. Treat observations and AI-generated details as unverified. In an immediate emergency in India, call **112** directly.
 
+The directory covers India and includes selected local listings. Location and contact availability need confirmation. The web app supports an individual reporter in a single browser tab. Report sharing requires the reporter’s review and action.
+
 ## Gemini and hosting
 
 The public site can be hosted as static files from `dist/`. The build renders the homepage and emergency directory to HTML, including the 112 link. JavaScript enables reporting and filters. Keep Gemini disabled for general access. Use `npm run build` to generate the files and `npm run preview` to inspect them.
@@ -46,10 +50,11 @@ If the portal accepts a Vercel URL, use the Vite preset, Node 26, `npm ci`, `npm
 npm run typecheck
 npm run lint
 npm test
+npm run test:coverage
 npm run build
 npx playwright install chromium
 npm run test:e2e
 npm audit
 ```
 
-Use the [evaluation notes](docs/evaluation.md) for coverage, measured results and the live-integration status. [Submission materials and LinkedIn draft](docs/submission.md) are ready for the entrant to review.
+The coverage command measures the gateway, shared validation and guidance, and resource data under the unit suite. The browser suite verifies interactive workflows separately. Use the [evaluation notes](docs/evaluation.md) for feature-to-test traceability, measured results and live-integration status. [Submission materials and LinkedIn draft](docs/submission.md) are ready for the entrant to review.

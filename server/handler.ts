@@ -54,7 +54,7 @@ async function readRequest(request: Request, signal: AbortSignal): Promise<unkno
       if (result.done) break
       count += result.value.length
       if (count > limits.request) {
-        await reader.cancel()
+        cancel()
         throw new RequestError(413, 'too-large')
       }
       try { body += decoder.decode(result.value, { stream: true }) }
@@ -70,14 +70,16 @@ async function readRequest(request: Request, signal: AbortSignal): Promise<unkno
 }
 
 export function makeHandler(env: NodeJS.ProcessEnv, generate?: Generate) {
-  const enabled = env.ENABLE_GEMINI_DEMO === 'true' && Boolean(env.GEMINI_API_KEY?.trim())
-  const run = enabled ? generate ?? createGenerator(env.GEMINI_API_KEY!, env.GEMINI_MODEL || 'gemini-3.8-flash') : undefined
+  const apiKey = env.GEMINI_API_KEY?.trim()
+  const run = env.ENABLE_GEMINI_DEMO === 'true' && apiKey
+    ? generate ?? createGenerator(apiKey, env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite')
+    : undefined
   const buckets = new Map<string, number>()
   let windowEnd = 0
   let windowTotal = 0
   let inFlight = 0
   return async (request: Request, client = 'local') => {
-    if (request.method === 'GET') return json({ enabled })
+    if (request.method === 'GET') return json({ enabled: Boolean(run) })
     if (request.method !== 'POST') return json({ error: 'method' }, 405)
     if (!run) return json({ error: 'disabled' }, 503)
     if (request.headers.get('origin') !== new URL(request.url).origin ||
