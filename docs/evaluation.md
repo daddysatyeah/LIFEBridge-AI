@@ -10,7 +10,7 @@ Local verification on 13 December 2026. The screenshots show the production fron
 | Gemini categorization and potential urgency | [SDK call](../server/gemini.ts), [gateway](../server/handler.ts), [schema](../shared/schema.ts), [inspector](../src/components/Results.tsx) | Mock SDK transport and gateway tests. English and Hindi mixed-media browser tests use real synthetic audio files and stubbed output |
 | Prioritized, practical actions for six crisis categories | [Bilingual guidance](../shared/guidance.ts), [action plan](../src/components/Results.tsx) | All six categories, escalation language, evidence tracing, conflicts and follow-up questions |
 | Verified services and organizations | [Curated directory](../src/resources.ts), [filters](../src/components/Resources.tsx) | Jurisdiction, shelter filter and emergency link with Gemini unavailable |
-| Organized, shareable report | [Rescue Brief](../src/components/Results.tsx) | Redaction, review reset, copy, download, print rendering and share fallback |
+| Organized, shareable report | [Rescue Brief](../src/components/Results.tsx) | Redaction, review reset, copy, download, one-page and multi-page print output, and share fallback |
 | English and Hindi input and output | [Locale controls](../src/App.tsx), [localized text](../src/i18n.ts) | English and Hindi text, synthetic speech and screenshots through the test boundary, plus a Hindi production screenshot |
 
 ## Six gates
@@ -24,7 +24,7 @@ Local verification on 13 December 2026. The screenshots show the production fron
 
 ## Local Lighthouse
 
-Lighthouse 13.8.0, Chrome and the production build on loopback. The shipped build preloads the two heading and body fonts.
+Lighthouse 13.8.0, Chrome and the production build on loopback. The shipped build preloads its heading and body fonts.
 
 | Profile | Performance | Accessibility | Best practices | SEO | LCP | CLS |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

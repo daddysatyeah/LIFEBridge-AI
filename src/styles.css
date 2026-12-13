@@ -358,8 +358,10 @@
     .magnet:not(:disabled):hover .button-face { transform: none; }
   }
   @media print {
-    body, .brief { background: white; }
-    body * { visibility: hidden; }
-    .print-approved .print-brief { visibility: visible; display: block; position: absolute; top: 0; left: 0; width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; font: 12pt/1.5 var(--font); }
+    @page { margin: 16mm; }
+    #root > :not(main), main > :not(.results-section), .results-section > :not(.brief),
+    .brief:not(.print-approved), .brief > :not(.print-brief) { display: none !important; }
+    .results-section, .brief { width: 100%; margin: 0; padding: 0; border: 0; background: white; }
+    .print-approved .print-brief { display: block; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 12pt/1.5 var(--font); }
   }
 }

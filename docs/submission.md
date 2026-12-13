@@ -18,7 +18,8 @@ I built **LIFEBridge AI** for PromptWars × NEXORA to explore a practical questi
 
 You can add sources in English or Hindi, review where a claim came from, find official contacts in India, and edit a brief before sharing it. The fictional flood walkthrough shows how a blocked road and incomplete information affect the next steps. The project includes a Gemini gateway for adult synthetic evaluation and local guidance that works independently.
 
-Demo: [insert verified deployment URL]
-Source: [insert public repository URL]
+Demo — [insert verified deployment URL]
+
+Source — [insert public repository URL]
 
 #PromptWars #NEXORA #BuildWithAI
