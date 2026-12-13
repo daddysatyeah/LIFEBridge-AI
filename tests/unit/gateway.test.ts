@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { execFileSync } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { makeHandler } from '../../server/handler'
 import { limits } from '../../shared/incident'
 import { createWave, sampleRate } from '../../shared/wave'
@@ -27,6 +30,22 @@ it('starts the Vercel entry point in native Node without a transpiler', () => {
   ].join('\n')], { encoding: 'utf8', env: { ...process.env, ENABLE_GEMINI_DEMO: 'false', GEMINI_API_KEY: '' } })
   expect(JSON.parse(output)).toEqual({ enabled: false })
 })
+
+it('loads the emitted JavaScript gateway with Node ESM resolution', () => {
+  const outputDir = mkdtempSync(join(process.cwd(), 'node_modules', '.lifebridge-api-'))
+  try {
+    execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '--noCheck', '--noEmit', 'false', '--outDir', outputDir])
+    const entry = pathToFileURL(join(outputDir, 'api', 'analyze.js')).href
+    const output = execFileSync(process.execPath, ['--input-type=module', '-e', [
+      `import api from ${JSON.stringify(entry)}`,
+      "const response = await api.fetch(new Request('https://local.test/api/analyze'))",
+      'console.log(JSON.stringify([response.status, await response.json()]))',
+    ].join('\n')], { encoding: 'utf8', env: { ...process.env, ENABLE_GEMINI_DEMO: 'false', GEMINI_API_KEY: '' } })
+    expect(JSON.parse(output)).toEqual([200, { enabled: false }])
+  } finally {
+    rmSync(outputDir, { recursive: true, force: true })
+  }
+}, 60_000)
 
 function post(value: unknown, init: RequestInit = {}) {
   return new Request(origin + '/api/analyze', {
