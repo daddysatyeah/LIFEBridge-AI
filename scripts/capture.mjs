@@ -13,9 +13,16 @@ try {
   for (const page of [desktop, mobile]) {
     await page.goto(base)
     await page.evaluate(() => document.fonts.ready)
+    await page.locator('.evidence-print img').evaluate(image => image.decode())
   }
   await shot(desktop, 'desktop')
   await shot(mobile, 'mobile')
+  for (const [page, name] of [[desktop, 'emergency'], [mobile, 'mobile-emergency']]) {
+    await page.getByRole('button', { name: 'Emergency help', exact: true }).click()
+    await page.getByRole('region', { name: 'Emergency help in India' }).waitFor()
+    await shot(page, name)
+    await page.getByRole('button', { name: 'Close emergency mode' }).click()
+  }
   await desktop.getByRole('button', { name: 'Try an example' }).click()
   await desktop.locator('.source-list summary').filter({ hasText: 'E1' }).click()
   await desktop.getByRole('img', { name: /Screenshot E/ }).waitFor()

@@ -2,11 +2,11 @@
 
 ## Completed
 
-Audited `49bd16c`. Fixed native Node startup, exact-location omission, duplicated results on re-analysis, touch compression and microphone cancellation. Prerendered emergency information, deferred offscreen layout and refreshed the responsive interface and production screenshots.
+Redesigned the frontend from `9e1b469` using the approved V5 and FINN references. The centered hero uses fictional flood evidence, magnetic pill controls, a state-driven Dynamic Island and a dedicated emergency mode with direct 112 access. Updated production screenshots cover both layouts and emergency mode.
 
 ## Verification
 
-Gemini 3.5 Flash-Lite returned seven validated responses across all six crisis categories, including English and Hindi multimodal flood reports. Targeted provider tests and typecheck passed after the server-side changes. The earlier full production and browser verification is recorded in the evaluation notes.
+Production build, 31 unit tests and 16 browser tests passed, followed by four targeted checks after the motion refinement. Both languages fit all seven required widths. Final Lighthouse performance measured 100 desktop and 98 mobile, with all other categories at 100. The preserved Gemini checkpoint produced seven validated live responses across all six crisis categories.
 
 ## Blockers
 

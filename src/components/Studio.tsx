@@ -39,11 +39,7 @@ export default function Studio(props: StudioProps) {
   return <section id="report" className="studio-section" aria-labelledby="report-heading">
     <div className="shell studio-shell">
       <div className="section-intro">
-        <div>
-          <p className="eyebrow"><span className="section-stroke"/>{t('INCIDENT REPORT', 'घटना रिपोर्ट')}</p>
-          <h2 id="report-heading" tabIndex={-1}>{t('Tell us what happened.', 'बताएँ क्या हुआ।')}</h2>
-          <p>{t('Start with whatever you know. Add a photo, screenshot or voice note for context.', 'जो जानकारी है उससे शुरू करें। संदर्भ के लिए तस्वीर, स्क्रीनशॉट या वॉइस नोट जोड़ें।')}</p>
-        </div>
+        <h2 id="report-heading" tabIndex={-1}>{t('Your report', 'आपकी रिपोर्ट')}</h2>
         <div className="privacy-stamp"><LockKeyhole size={15} aria-hidden/>{t('Private by default', 'डिफ़ॉल्ट रूप से निजी')}</div>
       </div>
       {danger && <div className="danger-prompt"><p role="alert">{t('Someone may be in immediate danger. Call 112 in India now.', 'किसी को तत्काल खतरा हो सकता है। भारत में अभी 112 पर फ़ोन करें।')}</p><EmergencyLink language={snapshot.language}/></div>}

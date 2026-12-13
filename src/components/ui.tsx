@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, PointerEvent } from 'react'
-import { ArrowUpRight, Check, LoaderCircle, Phone, Radio } from 'lucide-react'
+import { ArrowUpRight, Check, LoaderCircle, Phone, Plus, Radio } from 'lucide-react'
 import { tr } from '../i18n'
 import type { Language } from '../../shared/incident'
 
@@ -8,8 +8,8 @@ function attract(event: PointerEvent<HTMLElement>) {
   const box = event.currentTarget.getBoundingClientRect()
   const x = (event.clientX - box.x) / box.width - .5
   const y = (event.clientY - box.y) / box.height - .5
-  event.currentTarget.style.setProperty('--mx', (x * Math.min(28, box.width * .36)) + 'px')
-  event.currentTarget.style.setProperty('--my', (y * Math.min(18, box.height * .42)) + 'px')
+  event.currentTarget.style.setProperty('--mx', (x * Math.min(36, box.width * .5)) + 'px')
+  event.currentTarget.style.setProperty('--my', (y * Math.min(22, box.height * .56)) + 'px')
 }
 function release(event: PointerEvent<HTMLElement>) {
   event.currentTarget.style.removeProperty('--mx')
@@ -46,32 +46,46 @@ export function EmergencyLink({ language, className = '' }: { language: Language
   </a>
 }
 export function Brand() {
-  return <a className="brand" href="#top" aria-label="LIFEBridge AI">
-    <span className="brand-mark"><svg viewBox="0 0 40 40" aria-hidden><path d="m8 27 8-14h6l-8 14zm10 0 8-14h6l-8 14z" fill="currentColor"/></svg></span>
+  return <a className="brand" href="#" aria-label="LIFEBridge AI">
+    <span className="brand-mark"><svg viewBox="0 0 32 32" aria-hidden>
+      <path d="M4 19h24v2H4zM8 21h2v6H8zm14 0h2v6h-2z" fill="currentColor"/>
+      <path d="M5 17.4 16 6l11 11.4h-3.4L16 9.6l-7.6 7.8zM15 11.5h2v5.9h-2z" fill="currentColor"/>
+    </svg></span>
     <span>LIFEBridge{' '}<sup>AI</sup></span>
   </a>
 }
 export type Phase = 'idle' | 'recording' | 'analysis' | 'ready'
-export function Island({ phase, language, elapsed, cancel, stop }: {
-  phase: Phase; language: Language; elapsed: number; cancel: () => void; stop: () => void
+export function Island({ phase, language, elapsed, cancel, stop, start }: {
+  phase: Phase; language: Language; elapsed: number; cancel: () => void; stop: () => void; start: () => void
 }) {
   const t = tr(language)
   const labels = {
     idle: '', recording: t('Recording audio', 'ऑडियो रिकॉर्ड हो रहा है'), analysis: t('Analyzing evidence', 'साक्ष्य का विश्लेषण हो रहा है'),
     ready: t('Plan ready', 'योजना तैयार है'),
   }
-  return <div className={'island ' + (phase === 'idle' ? '' : 'island-active')}>
-    <span role="status" className="island-label">
-      {phase !== 'idle' && <>
-        {phase === 'recording' ? <Radio size={16} className="record-icon" aria-hidden /> : phase === 'analysis' ?
-          <LoaderCircle size={16} className="spin" aria-hidden /> : <Check size={16} aria-hidden />}
-        {labels[phase]}</>}
-    </span>
-    {phase !== 'idle' && <>
-      {phase === 'recording' && <span className="mono" aria-hidden>{Math.floor(elapsed / 60) + ':' + String(elapsed % 60).padStart(2, '0')}</span>}
-      {phase === 'recording' ? <button type="button" onClick={stop}>{t('Stop', 'रोकें')}</button> :
-        phase === 'analysis' ? <button type="button" onClick={cancel}>{t('Cancel', 'रद्द करें')}</button> :
-          <a href="#results" aria-label={t('Open plan', 'योजना खोलें')}><ArrowUpRight size={16} aria-hidden /></a>}
-    </>}
+  const active = phase !== 'idle'
+  return <div className="island" data-phase={phase}>
+    <button className="island-launch" type="button" onClick={start} aria-label={t('Open report editor', 'रिपोर्ट संपादक खोलें')}>
+      <span className="island-brand">{t('Report', 'रिपोर्ट')}</span><span className="island-plus"><Plus size={16} aria-hidden/></span>
+    </button>
+    <div className="island-drawer" inert={!active}>
+      <div className="island-clip">
+        <div className="island-panel">
+          <span role="status" className="island-label">
+            {active && <>
+              {phase === 'recording' ? <Radio size={16} className="record-icon" aria-hidden /> : phase === 'analysis' ?
+                <LoaderCircle size={16} className="spin" aria-hidden /> : <Check size={16} aria-hidden />}
+              {labels[phase]}
+            </>}
+          </span>
+          {phase === 'recording' && <>
+            <span className="mono" aria-hidden>{Math.floor(elapsed / 60) + ':' + String(elapsed % 60).padStart(2, '0')}</span>
+            <button type="button" onClick={stop}>{t('Stop', 'रोकें')}</button>
+          </>}
+          {phase === 'analysis' && <button type="button" onClick={cancel}>{t('Cancel', 'रद्द करें')}</button>}
+          {phase === 'ready' && <a href="#results" aria-label={t('Open plan', 'योजना खोलें')}><ArrowUpRight size={16} aria-hidden /></a>}
+        </div>
+      </div>
+    </div>
   </div>
 }

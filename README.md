@@ -6,7 +6,7 @@ LIFEBridge organizes incident evidence in English and Hindi. Add text, photos, s
 
 ![LIFEBridge AI desktop homepage](docs/screenshots/desktop.jpg)
 
-[Mobile homepage](docs/screenshots/mobile.jpg) · [Evidence Studio](docs/screenshots/evidence.jpg) · [Fictional action plan](docs/screenshots/action-plan.jpg) · [Hindi action plan](docs/screenshots/hindi-plan.jpg) · [Rescue Brief](docs/screenshots/brief.jpg)
+[Mobile homepage](docs/screenshots/mobile.jpg) · [Emergency mode](docs/screenshots/emergency.jpg) · [Mobile emergency mode](docs/screenshots/mobile-emergency.jpg) · [Evidence Studio](docs/screenshots/evidence.jpg) · [Fictional action plan](docs/screenshots/action-plan.jpg) · [Hindi action plan](docs/screenshots/hindi-plan.jpg) · [Rescue Brief](docs/screenshots/brief.jpg)
 
 ## Run locally
 
@@ -24,6 +24,7 @@ Open the loopback URL printed by Vite. Choose **Try an example** for a fictional
 - **Evidence Studio.** Draft text and up to four attachments. Review, replace or remove sources. An optional device position becomes incident evidence only after confirmation. Media stays in tab memory until cleared or the tab closes.
 - **Action plan.** Local mode uses reporter-selected categories and bilingual safety guidance for road accidents, floods, medical emergencies, missing people, food shortages and public safety. Gemini mode links claims to source IDs and separates observations, reported details, inferences, disagreements and unknowns. Action and resource selections resolve against vetted catalogs.
 - **Official directory.** Filter selected services and organizations by type and jurisdiction. Each listing links to the source checked on 13 December 2026. Confirm local access with the provider. [Emergency Response Support System](https://112.gov.in/) · [Ministry of Home Affairs](https://www.mha.gov.in/emergency-response-support-system-erss)
+- **Emergency mode.** Open **Emergency help** to highlight the official India emergency link and reveal Call 112 next to the emergency guidance. Close the panel to continue the same draft.
 - **Rescue Brief.** Source details and precise location start excluded. Edit and review the text before copying, downloading, printing or opening the device share sheet.
 
 The site helps organize reports and provides general guidance. Treat observations and AI-generated details as unverified. In an immediate emergency in India, call **112** directly.

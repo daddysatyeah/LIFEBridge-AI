@@ -1,6 +1,6 @@
 # Evaluation
 
-Independent audit of checkpoint `49bd16c` on 13 December 2026. The screenshots show the production frontend with fictional evidence.
+Verification history through the V5 redesign of checkpoint `9e1b469` on 13 December 2026. The screenshots show the production frontend with fictional evidence.
 
 ## Problem statement coverage
 
@@ -17,20 +17,29 @@ Independent audit of checkpoint `49bd16c` on 13 December 2026. The screenshots s
 
 - **Code quality.** Replaced a TypeScript parameter property that prevented the function from loading under native Node. Fixed a duplicated results section caused by sibling key collisions on re-analysis. Unit tests invoke the real function entry point without a transpiler. The production build prerenders the initial React tree and hydrates it in the browser.
 - **Security.** The brief omits location-linked claims and masks the entered location in included source text while the exact-location option is off. Review still matters for alternate spellings and other identifiers. Generated short dial codes, invalid sources, and oversized or malformed evidence are rejected. The provider tests intercept the outbound SDK call. Live model resistance to prompt injection remains unverified.
-- **Efficiency.** Initial HTML makes 112 and the full directory usable before JavaScript. CSS skips offscreen layout, the sculpture reuses one SVG asset, and attachment previews decode on expansion. The initial JS is about 96 kB gzip. The Gemini schema and media preparation remain on demand.
+- **Efficiency.** Initial HTML makes 112 and the full directory usable before JavaScript. CSS skips offscreen layout. The hero uses one 74 kB WebP and a single SVG path for the waveform. Initial JavaScript is about 97 kB gzip. The Gemini schema and media preparation remain on demand.
 - **Testing.** The browser suite exercises all six categories in both languages, English and Hindi audio with a stubbed Gemini response, location redaction, print pagination, sharing and failure recovery. An unanswered microphone request can be abandoned in the UI. Speech fixtures were synthesized locally with eSpeak NG through Spellophone.
 - **Accessibility.** The mobile 112 action sits in the sticky header clear of reading and form content. The Dynamic Island expands downward and announces the current operation. Keyboard focus, reduced motion, the exit from the source dialog, fixed click bounds and mobile touch compression have browser checks. Physical-device assistive technology and the OS share sheet remain open.
 - **PS alignment.** Report results open the directory in its suggested filter. The rechecked directory cites official pages for 112, the child helpline, the Delhi shelter control room and food supply offices. Local guidance covers the six categories, with district-level shelter listings limited to the curated locations. A credentialed Gemini run remains open.
 
 ## Visual review
 
-Compared the desktop and mobile captures with the original checkpoint and checked pointer movement on the live FINN reference. The split layout and isometric evidence stack give the product a recognizable identity. The prior headline and small decorative figure labels made the purpose harder to read, and the floating mobile call control covered content. The revision clarifies the headline, removes the illustrative waveform, brings 112 into the sticky header, and fits the Dynamic Island to the current status. Independent captures covered 320, 390, 430, 768, 1024, 1440 and 1920 px. Magnetic controls use separate visual faces so pointer, touch and keyboard hit targets stay stable. [FINN reference](https://finn-necn.onrender.com/)
+The V5 redesign uses the approved centered hero and original evidence objects. The three preview stages highlight how fictional evidence becomes an incident report and checklist. The art stays separate from the working draft. Large and small magnetic controls have independently moving faces and fixed hit areas. Emergency mode reveals a direct 112 link before the background transition completes, and the Dynamic Island shows real recording, analysis and plan status.
+
+The [fictional flood image](../public/flood-example.webp) was generated with the built-in ImageGen tool and encoded as a 640 × 480 WebP. The waveform is sampled from the synthetic English speech fixture.
+
+<details>
+<summary>Image generation prompt</summary>
+
+Generate one realistic still photograph for the LIFEBridge emergency evidence website. The incident is invented. Landscape editorial photograph, roughly 4:3 composition. View from a dry elevated walkway looking diagonally down a flooded quiet Indian neighborhood lane after heavy monsoon rain. A modest pale cream school compound wall and simple green metal gate, distinctly Indian utility architecture, ankle-deep muddy olive water with genuinely natural ripples and pavement reflections, an out-of-focus dark branch high in a corner. Strong photographic composition: receding road from the bottom left toward upper right, rich dark teal tint to the gate and foliage balanced against cream and silty water, muted atmospheric gray overcast daylight. Handheld photojournalism realism, professional detail, deep natural shadows, moderate contrast, no excessive cinematic grading. No people, vehicles, lettering, signage text, watermarks, injuries, symbols or interface decorations. Entire frame is the photo, full bleed. It will be shown as a photograph in a small physical print with a website-supplied fictional label.
+
+</details>
 
 ## Release verification
 
-Strict TypeScript, ESLint, npm audit, all 30 Vitest tests and all 15 Playwright tests passed. Accessibility and reflow checks also passed after the final breakpoint adjustments. The automated axe audit found zero A/AA violations in the checked views. Edge and WebKit passed a Hindi flood walkthrough and 112 smoke check. The Firefox binary could not launch in this Windows session.
+The V5 production build and TypeScript passed. All 31 Vitest and 16 Chromium browser tests passed. After changing the hero motion to start on interaction, four targeted browser tests passed again, covering liquid hover, emergency mode, axe and reflow. Axe found zero A/AA violations in the audited views. The responsive review checked both languages at 320, 390, 430, 768, 1024, 1440 and 1920 px for overflow and overlapping header controls. WebKit at 390 px passed photo decoding, emergency mode and the Hindi flood walkthrough.
 
-The gateway started under native Node 24.24.0 in disabled mode. A clean lockfile install and production rebuild matched all 18 emitted files after line-ending normalization of eight text files. The JavaScript, CSS and fonts matched byte for byte.
+The prior checkpoint passed ESLint and npm audit. Its gateway started under native Node 24.24.0 in disabled mode. A clean lockfile install and production rebuild matched all 18 files after line-ending normalization of eight text files.
 
 ## Local Lighthouse
 
@@ -42,8 +51,12 @@ Lighthouse 13.8.0 and local Chrome used the production build on loopback. Scores
 | Fresh mobile baseline at `49bd16c` | 79 | 100 | 100 | 100 | 0.79 s | 919 ms | 0.000 |
 | Release mobile, both runs | 93 | 100 | 100 | 100 | 0.91–0.97 s | 319–336 ms | 0.000 |
 | Release desktop, both runs | 98–100 | 100 | 100 | 100 | 0.27–0.28 s | 48–121 ms | 0.000 |
+| V5 initial mobile | 92 | 100 | 100 | 100 | 0.77 s | 328 ms | 0.000 |
+| V5 initial desktop | 90 | 100 | 100 | 100 | 0.59 s | 231 ms | 0.000 |
+| V5 final mobile | 98 | 100 | 100 | 100 | 0.78 s | 176 ms | 0.000 |
+| V5 final desktop | 100 | 100 | 100 | 100 | 0.52 s | 24 ms | 0.000 |
 
-The largest baseline mobile layout event took 156 ms for 715 dirty objects. On the release it involved 260 objects and took 105–118 ms. The initial render and startup JavaScript still made long tasks. Lighthouse flagged slow test CPU on mobile. Both profiles met the LCP and CLS targets. Mobile performance remains below 100. Raw reports and traces are in the ignored `.lighthouse/` directory under `audit-baseline` and `audit-release-*`.
+V5 moves floating artwork motion from startup to pointer interaction and retains the evidence-stage transitions. Both final runs met the LCP and CLS targets. Lighthouse CPU benchmark values varied across runs. The reports and traces are in the ignored `.lighthouse/` directory under `v5-*`.
 
 ## Live status
 
